@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가우스 구적법 | Engineering Academy</title>
+<!-- 원본: papers/sample.tex. 머리글, 메뉴, 색, 바닥글: seejokim.org numerical-analysis/index.html -->
+<style>
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+background:#f4f6f9;
+color:#333;
+}
+
+header{
+background:#1865F2;
+color:white;
+text-align:center;
+padding:40px;
+}
+
+header h1{
+margin:0;
+font-size:40px;
+}
+
+header p{
+margin:10px;
+}
+
+nav{
+background:white;
+text-align:center;
+padding:15px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+nav a{
+display:inline-block;
+margin:0 20px;
+text-decoration:none;
+font-weight:bold;
+color:#333;
+}
+
+nav a:hover{
+color:#1865F2;
+}
+
+/* 본문: 사이트의 카드 모양 */
+main{
+box-sizing:border-box;
+width:90%;
+max-width:800px;
+margin:40px auto 0;
+padding:20px 40px 30px;
+background:white;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+line-height:1.8;
+word-break:keep-all;
+overflow-wrap:break-word;
+}
+
+main h2{
+margin:30px 0 10px;
+font-size:24px;
+line-height:1.4;
+color:#1865F2;
+}
+
+main a{
+color:#1865F2;
+}
+
+/* 좁은 화면에서는 긴 수식만 옆으로 밀어 본다 */
+.eq{
+overflow-x:auto;
+overflow-y:hidden;
+padding:4px 0;
+}
+
+footer{
+margin-top:60px;
+background:#222;
+color:white;
+text-align:center;
+padding:30px;
+}
+
+@media (max-width:600px){
+header{ padding:30px 15px; }
+header h1{ font-size:30px; }
+nav a{ margin:4px 10px; }
+main{ width:94%; padding:10px 12px 20px; }
+}
+
+/* 인쇄: A4, 메뉴와 바닥글은 빼고 흰 바탕에 찍는다 */
+@page{ size:A4; margin:20mm; }
+@media print{
+body{ background:white; font-size:11pt; }
+nav, footer{ display:none; }
+header{ background:none; color:black; padding:0; }
+header h1{ font-size:20pt; }
+main{ width:auto; max-width:none; margin:0; padding:0; border-radius:0; box-shadow:none; line-height:1.6; }
+mjx-container[display="true"]{ margin:0.5em 0 !important; }
+main h2{ color:black; font-size:14pt; }
+}
+</style>
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      tags: 'ams'
+    }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+
+<header>
+<h1>가우스 구적법</h1>
+<p>Numerical Analysis</p>
+<p>Prof. See Jo Kim</p>
+</header>
+
+<nav>
+<a href="https://seejokim1.github.io">Home</a>
+<a href="https://github.com/seejokim1/NA_with_python">Python Codes</a>
+<a href="https://scholar.google.com/citations?user=F7zQCZsAAAAJ">Research</a>
+<a href="https://youtube.com/@EngineeringWithProfKim">YouTube</a>
+</nav>
+
+<main>
+<section>
+<h2>1&ensp;가우스 구적법의 원리</h2>
+
+<p>구간 \([-1,1]\)에서 함수의 정적분을 구하는 문제를 생각하자.</p>
+<div class="eq">
+\begin{equation}\label{eq:integral}
+  I = \int_{-1}^{1} f(x)\,dx
+\end{equation}
+</div>
+<p>가우스 구적법은 식&nbsp;\eqref{eq:integral}의 적분을 적분점 \(x_i\)에서 계산한
+함숫값의 가중합으로 근사한다.</p>
+<div class="eq">
+\begin{equation}\label{eq:sum}
+  I \approx \sum_{i=1}^{n} w_i f(x_i)
+\end{equation}
+</div>
+<p>식&nbsp;\eqref{eq:sum}에서 적분점과 가중치를 알맞게 정하면
+\(2n-1\)차 이하의 다항식을 정확하게 적분할 수 있다.</p>
+</section>
+
+<section>
+<h2>2&ensp;2점 공식</h2>
+
+<p>적분점이 두 개일 때, 적분점은 2차 르장드르 다항식의 두 근이다.</p>
+<div class="eq">
+\begin{equation}\label{eq:points}
+  x_1 = -\frac{1}{\sqrt{3}}, \qquad x_2 = \frac{1}{\sqrt{3}}
+\end{equation}
+</div>
+<p>상수함수와 일차함수를 정확하게 적분해야 한다는 조건을 행렬로 쓰면
+다음과 같다.</p>
+<div class="eq">
+\begin{equation}\label{eq:matrix}
+  \begin{pmatrix} 1 &amp; 1 \\ x_1 &amp; x_2 \end{pmatrix}
+  \begin{pmatrix} w_1 \\ w_2 \end{pmatrix}
+  =
+  \begin{pmatrix} 2 \\ 0 \end{pmatrix}
+\end{equation}
+</div>
+<p>식&nbsp;\eqref{eq:points}의 적분점을 식&nbsp;\eqref{eq:matrix}에 넣고 풀면
+두 가중치는 모두 1이다. 이 결과를 식&nbsp;\eqref{eq:sum}에 대입하면
+2점 공식을 얻는다.</p>
+<div class="eq">
+\begin{equation}\label{eq:twopoint}
+  \begin{aligned}
+    I &amp;\approx w_1 f(x_1) + w_2 f(x_2) \\
+      &amp;= f(x_1) + f(x_2)
+  \end{aligned}
+\end{equation}
+</div>
+<p>식&nbsp;\eqref{eq:twopoint}는 3차 이하의 다항식에 대해 정확하다.</p>
+</section>
+</main>
+
+<footer>
+<p>Engineering Academy © Prof. See Jo Kim</p>
+</footer>
+
+</body>
+</html>
