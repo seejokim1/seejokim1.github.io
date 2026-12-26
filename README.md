@@ -16,3 +16,7 @@ https://seejokim.org/
 - [돌리는 쪽을 바꾸면 흐름도 같을까?](https://seejokim.org/cfd/cross-cup-relative-motion.html): 찻잔 속 회전 십자가로 본 상대 운동 ([YouTube](https://www.youtube.com/watch?v=val7ozkrKC0))
 
 ### [Robotics](https://seejokim.org/robotics/)
+
+### [Artificial Intelligence](https://seejokim.org/AI/)
+
+- [인공지능의 겨울은 어떻게 끝났나](https://seejokim.org/AI/ai-winter.html): 유치원 퍼즐 하나에 얼어붙은 AI, 70년 역전극 ([YouTube](https://www.youtube.com/watch?v=zEYIW5MFQc4))
