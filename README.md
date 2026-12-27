@@ -20,3 +20,4 @@ https://seejokim.org/
 ### [Artificial Intelligence](https://seejokim.org/AI/)
 
 - [인공지능의 겨울은 어떻게 끝났나](https://seejokim.org/AI/ai-winter.html): 유치원 퍼즐 하나에 얼어붙은 AI, 70년 역전극 ([YouTube](https://www.youtube.com/watch?v=zEYIW5MFQc4))
+- [MCP로 연결하는 CAE 기술의 진화](https://seejokim.org/AI/mcp-cae.html): AI가 해석 소프트웨어를 직접 다룬다 ([YouTube](https://www.youtube.com/watch?v=ex2aLrS7AyA))
