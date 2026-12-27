@@ -1,5 +1,5 @@
 # seejokim1.github.io
-Official website of Prof. See Jo Kim Numerical Analysis | CFD | Robotics | AI
+Official website of Prof. See Jo Kim Numerical Analysis | CFD | Robotics | AI | Engineering Mathematics
 
 ## Website
 
@@ -21,3 +21,7 @@ https://seejokim.org/
 
 - [인공지능의 겨울은 어떻게 끝났나](https://seejokim.org/AI/ai-winter.html): 유치원 퍼즐 하나에 얼어붙은 AI, 70년 역전극 ([YouTube](https://www.youtube.com/watch?v=zEYIW5MFQc4))
 - [MCP로 연결하는 CAE 기술의 진화](https://seejokim.org/AI/mcp-cae.html): AI가 해석 소프트웨어를 직접 다룬다 ([YouTube](https://www.youtube.com/watch?v=ex2aLrS7AyA))
+
+### [Engineering Mathematics](https://seejokim.org/Eng_Math/)
+
+- [둘레를 한 바퀴 돌면 넓이가 나온다?](https://seejokim.org/Eng_Math/stokes.html): 그린 정리에서 스토크스 정리까지 ([YouTube](https://www.youtube.com/watch?v=bdTkoxoL9IQ))

@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>둘레를 한 바퀴 돌면 넓이가 나온다? | Engineering Academy</title>
+<meta name="description" content="그린 정리에서 스토크스 정리까지 원리부터 쉽게. 넓이 공식, 신발끈 공식, 유체의 순환을 예제로 보는 공학수학 강의.">
+<!-- 자료: papers/stokes-notes.md. 모양: AI/mcp-cae.html -->
+<style>
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+background:#f4f6f9;
+color:#333;
+}
+
+header{
+background:#1865F2;
+color:white;
+text-align:center;
+padding:40px;
+word-break:keep-all;
+}
+
+header h1{
+margin:0;
+font-size:40px;
+}
+
+header p{
+margin:10px;
+}
+
+nav{
+background:white;
+text-align:center;
+padding:15px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+nav a{
+display:inline-block;
+margin:0 20px;
+text-decoration:none;
+font-weight:bold;
+color:#333;
+}
+
+nav a:hover{
+color:#1865F2;
+}
+
+/* 본문: 사이트의 카드 모양 */
+main{
+box-sizing:border-box;
+width:90%;
+max-width:800px;
+margin:40px auto 0;
+padding:40px 40px 30px;
+background:white;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+line-height:1.8;
+word-break:keep-all;
+overflow-wrap:break-word;
+}
+
+main h2{
+margin:36px 0 10px;
+font-size:24px;
+line-height:1.4;
+color:#1865F2;
+}
+
+main a{
+color:#1865F2;
+}
+
+main li{
+margin:6px 0;
+}
+
+/* 영상: 화면 폭에 맞춰 16:9 */
+.video iframe{
+display:block;
+width:100%;
+aspect-ratio:16/9;
+border:0;
+border-radius:6px;
+}
+
+/* 영상 목차 */
+.toc{
+list-style:none;
+margin:0;
+padding:0;
+}
+
+.toc a{
+display:flex;
+gap:14px;
+padding:4px 0;
+text-decoration:none;
+}
+
+.toc a:hover{
+text-decoration:underline;
+}
+
+.toc .t{
+flex:0 0 2.6em;
+text-align:right;
+font-weight:bold;
+font-variant-numeric:tabular-nums;
+}
+
+/* 좁은 화면에서는 긴 수식과 표만 옆으로 밀어 본다 */
+.eq, .tbl{
+overflow-x:auto;
+overflow-y:hidden;
+padding:4px 0;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+line-height:1.5;
+}
+
+th, td{
+padding:10px 12px;
+border-bottom:1px solid #d9dee6;
+text-align:left;
+}
+
+th{
+border-bottom:2px solid #1865F2;
+}
+
+.num{
+white-space:nowrap;
+}
+
+/* 코드: 긴 줄은 상자 안에서 옆으로 밀어 본다 */
+code{
+font-family:Consolas, Menlo, monospace;
+font-size:0.92em;
+background:#eef2f8;
+padding:1px 5px;
+border-radius:4px;
+overflow-wrap:anywhere;
+}
+
+pre{
+margin:16px 0;
+padding:14px 16px;
+background:#eef2f8;
+border-radius:6px;
+overflow-x:auto;
+line-height:1.55;
+font-size:15px;
+}
+
+pre code{
+padding:0;
+background:none;
+overflow-wrap:normal;
+}
+
+/* 그림 */
+figure{
+margin:16px 0;
+text-align:center;
+}
+
+figcaption{
+margin-top:8px;
+font-size:15px;
+line-height:1.5;
+}
+
+.fig{
+display:block;
+width:100%;
+max-width:640px;
+height:auto;
+margin:0 auto;
+}
+
+.trap{ max-width:480px; }
+.fig text{ font-size:22px; text-anchor:middle; fill:#333; }
+.fig .big{ font-size:34px; }
+.fig .val{ font-weight:bold; fill:#1865F2; }
+.fig .tile{ fill:#eef2f8; stroke:#8a94a6; stroke-width:1.5; }
+.fig .edge{ stroke:#1865F2; stroke-width:2; }
+.fig .gone{ stroke:#8a94a6; stroke-width:1.5; stroke-dasharray:3 6; }
+.fig .ao{ stroke:#1865F2; stroke-width:4; }
+.fig .ai{ stroke:#d03030; stroke-width:3; stroke-dasharray:7 4; }
+.fig .ho, .fig .dot{ fill:#1865F2; }
+.fig .hi{ fill:#d03030; }
+
+footer{
+margin-top:60px;
+background:#222;
+color:white;
+text-align:center;
+padding:30px;
+}
+
+@media (max-width:600px){
+header{ padding:30px 15px; }
+header h1{ font-size:28px; }
+nav a{ margin:4px 10px; }
+main{ width:94%; padding:12px 12px 20px; }
+table{ font-size:90%; }
+th, td{ padding:8px 4px; }
+.eq{ font-size:77%; }
+main ol, main ul:not(.toc){ padding-left:24px; }
+pre{ padding:12px; font-size:13px; }
+}
+
+/* 인쇄: A4, 메뉴와 바닥글과 영상은 빼고 흰 바탕에 찍는다 */
+@page{ size:A4; margin:20mm; }
+@media print{
+body{ background:white; font-size:11pt; }
+nav, footer, .video iframe{ display:none; }
+header{ background:none; color:black; padding:0; }
+header h1{ font-size:20pt; }
+main{ width:auto; max-width:none; margin:0; padding:0; border-radius:0; box-shadow:none; line-height:1.6; }
+mjx-container[display="true"]{ margin:0.5em 0 !important; }
+main h2{ color:black; font-size:14pt; break-after:avoid; }
+.eq, .tbl, li, figure, pre{ break-inside:avoid; }
+pre{ white-space:pre-wrap; font-size:9.5pt; }
+}
+</style>
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      tags: 'ams'
+    }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+
+<header>
+<h1>둘레를 한 바퀴 돌면 넓이가 나온다?</h1>
+<p>그린 정리에서 스토크스 정리까지 (원리부터 쉽게)</p>
+<p>Prof. See Jo Kim (김시조)</p>
+</header>
+
+<nav>
+<a href="https://seejokim.org/">Home</a>
+<a href="index.html">Eng Math</a>
+<a href="https://scholar.google.com/citations?user=F7zQCZsAAAAJ">Research</a>
+<a href="https://www.youtube.com/@SeeJo-Kim">YouTube</a>
+</nav>
+
+<main>
+
+<div class="video">
+<iframe src="https://www.youtube.com/embed/bdTkoxoL9IQ" title="강의 영상: 둘레를 한 바퀴 돌면 넓이가 나온다?" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<p>영상 주소: <a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ" target="_blank" rel="noopener">https://www.youtube.com/watch?v=bdTkoxoL9IQ</a> (공개일 2026-12-16, 약 13분 30초)</p>
+</div>
+
+<p>공학수학을 배우는 학부생을 위한 강의입니다. 영상은 Python Manim으로 만든 애니메이션이고, 내레이션은 AI 음성입니다.</p>
+
+<section>
+<h2>영상 목차</h2>
+<p>시간을 누르면 유튜브가 새 탭에서 그 장면부터 열립니다.</p>
+<ul class="toc">
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=0s" target="_blank" rel="noopener"><span class="t">0:00</span><span>둘레로 넓이를 구할 수 있을까?</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=55s" target="_blank" rel="noopener"><span class="t">0:55</span><span>스칼라 · 벡터 · 텐서</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=111s" target="_blank" rel="noopener"><span class="t">1:51</span><span>접선 벡터와 법선 벡터</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=166s" target="_blank" rel="noopener"><span class="t">2:46</span><span>curl: 회전의 세기</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=223s" target="_blank" rel="noopener"><span class="t">3:43</span><span>스토크스 정리: 안쪽 변은 서로 지워진다</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=283s" target="_blank" rel="noopener"><span class="t">4:43</span><span>2차원: 그린 정리</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=344s" target="_blank" rel="noopener"><span class="t">5:44</span><span>3차원: 휘어진 곡면 위의 스토크스 정리</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=433s" target="_blank" rel="noopener"><span class="t">7:13</span><span>넓이 공식: 처음 질문의 답</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=477s" target="_blank" rel="noopener"><span class="t">7:57</span><span>예제 1: 직사각형</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=509s" target="_blank" rel="noopener"><span class="t">8:29</span><span>예제 2: 사다리꼴과 신발끈 공식</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=565s" target="_blank" rel="noopener"><span class="t">9:25</span><span>예제 3: 타원, 어려운 선적분, 반구</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=636s" target="_blank" rel="noopener"><span class="t">10:36</span><span>일반 공식: 스칼라 · 벡터 · 텐서</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=695s" target="_blank" rel="noopener"><span class="t">11:35</span><span>유체의 소용돌이: 순환과 와도</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=bdTkoxoL9IQ&amp;t=743s" target="_blank" rel="noopener"><span class="t">12:23</span><span>결론</span></a></li>
+</ul>
+</section>
+
+<section>
+<h2>1&ensp;둘레로 넓이를 구할 수 있을까?</h2>
+<p>둘레의 길이만으로는 넓이를 알 수 없습니다. 둘레가 같아도 넓이가 다를 수 있기 때문입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">도형</th><th scope="col">둘레</th><th scope="col">넓이</th></tr></thead>
+<tbody>
+<tr><td>4 × 4 정사각형</td><td class="num">2 × (4 + 4) = 16</td><td class="num">4 × 4 = 16</td></tr>
+<tr><td>7 × 1 직사각형</td><td class="num">2 × (7 + 1) = 16</td><td class="num">7 × 1 = 7</td></tr>
+</tbody>
+</table>
+</div>
+<p>그런데 길이만 더하지 않고, <strong>지나가는 위치의 좌표를 곱해서</strong> 더하면 넓이가 나옵니다. 실제로 경계를 따라 바늘을 한 바퀴 움직이면 넓이가 읽히는 기계가 있습니다. 이 기계를 <strong>구적기</strong>(planimeter)라고 합니다.</p>
+<p>왜 이런 일이 가능한지 설명하는 것이 스토크스 정리입니다. 넓이 공식은 8절에서 구합니다.</p>
+</section>
+
+<section>
+<h2>2&ensp;스칼라, 벡터, 텐서</h2>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">양</th><th scope="col">차수</th><th scope="col">3차원 성분 수</th><th scope="col">예</th></tr></thead>
+<tbody>
+<tr><td>스칼라</td><td class="num">0차</td><td class="num">1</td><td>온도, 압력, 밀도</td></tr>
+<tr><td>벡터</td><td class="num">1차</td><td class="num">3</td><td>속도, 힘</td></tr>
+<tr><td>텐서(2차)</td><td class="num">2차</td><td class="num">3 × 3 = 9</td><td>응력</td></tr>
+</tbody>
+</table>
+</div>
+<p>스칼라는 크기만 있고, 벡터는 크기와 방향이 있습니다. 응력 텐서 \(\boldsymbol{\sigma}\)는 면의 방향 \(\mathbf{n}\)을 넣으면 그 면에 작용하는 단위 넓이당 힘을 내놓습니다. 결과는 벡터입니다.</p>
+<div class="eq">
+\[
+  \mathbf{n}\cdot\boldsymbol{\sigma} = \text{단위 넓이당 힘}
+\]
+</div>
+</section>
+
+<section>
+<h2>3&ensp;접선 벡터와 법선 벡터</h2>
+<p>곡선과 면을 아주 작은 조각으로 나누고, 조각마다 방향을 붙입니다.</p>
+<div class="eq">
+\[
+  d\mathbf{r} = \mathbf{t}\,dl, \qquad d\mathbf{S} = \mathbf{n}\,dA
+\]
+</div>
+<ul>
+<li>\(\mathbf{t}\): 곡선을 따라가는 단위 접선 벡터, \(dl\): 조각의 길이</li>
+<li>\(\mathbf{n}\): 면에 수직인 단위 법선 벡터, \(dA\): 조각의 넓이</li>
+</ul>
+<p>단위 벡터는 길이가 1인 벡터입니다. 방향만 알려 주고, 크기는 \(dl\)과 \(dA\)가 맡습니다.</p>
+<p><strong>오른손 법칙:</strong> 오른손 네 손가락을 경계를 도는 방향으로 감으면 엄지가 \(\mathbf{n}\)의 방향입니다. 평면에서 시계 반대 방향으로 돌면 \(\mathbf{n}\)은 위를 향합니다.</p>
+</section>
+
+<section>
+<h2>4&ensp;curl: 회전의 세기</h2>
+<p>물 위에 작은 물레방아를 띄웠다고 생각합니다. 물이 고르게 흐르면 돌지 않고(curl = 0), 소용돌이에서는 돕니다. <strong>curl</strong>은 이 회전의 세기입니다.</p>
+<p>정확히는, 작은 면의 둘레를 돌며 더한 값을 그 넓이 \(\Delta A\)로 나눈 것입니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:curl}
+  (\nabla\times\mathbf{F})\cdot\mathbf{n} = \lim_{\Delta A\to 0}\frac{1}{\Delta A}\oint \mathbf{F}\cdot\mathbf{t}\,dl
+\end{equation}
+</div>
+<p>기호 \(\oint\)는 닫힌 곡선을 한 바퀴 도는 선적분입니다. 한 바퀴 돌아 더한 값을 <strong>순환</strong>이라고 합니다.</p>
+
+<h3>작은 사각형으로 계산하기</h3>
+<p>\(\mathbf{F}\)의 \(x\) 성분을 \(u\), \(y\) 성분을 \(v\)라고 합니다. 가로 \(\Delta x\), 세로 \(\Delta y\)인 작은 사각형을 시계 반대 방향으로 돕니다.</p>
+<p><strong>1단계. 네 변의 값을 구합니다.</strong> 가는 방향의 성분에 변의 길이를 곱합니다. 위쪽 변은 왼쪽으로, 왼쪽 변은 아래로 가므로 음수입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">변</th><th scope="col">방향</th><th scope="col">값</th></tr></thead>
+<tbody>
+<tr><td>아래</td><td class="num">→</td><td>\(+u\,\Delta x\)</td></tr>
+<tr><td>오른쪽</td><td class="num">↑</td><td>\(+\left(v+\dfrac{\partial v}{\partial x}\Delta x\right)\Delta y\)</td></tr>
+<tr><td>위</td><td class="num">←</td><td>\(-\left(u+\dfrac{\partial u}{\partial y}\Delta y\right)\Delta x\)</td></tr>
+<tr><td>왼쪽</td><td class="num">↓</td><td>\(-v\,\Delta y\)</td></tr>
+</tbody>
+</table>
+</div>
+<p>오른쪽 변은 왼쪽 변보다 \(\Delta x\)만큼 떨어져 있으므로, \(v\)도 \(\frac{\partial v}{\partial x}\Delta x\)만큼 달라집니다. 위쪽 변의 \(u\)도 같은 방법으로 구합니다.</p>
+<p><strong>2단계. 마주 보는 변끼리 더합니다.</strong> 같은 항이 지워지고 달라진 만큼만 남습니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+    \text{아래 + 위:}\quad &amp; -\frac{\partial u}{\partial y}\,\Delta x\,\Delta y \\[6pt]
+    \text{오른쪽 + 왼쪽:}\quad &amp; +\frac{\partial v}{\partial x}\,\Delta x\,\Delta y
+  \end{aligned}
+\]
+</div>
+<p><strong>3단계. 모두 더합니다.</strong></p>
+<div class="eq">
+\begin{equation}\label{eq:tile}
+  \oint \mathbf{F}\cdot\mathbf{t}\,dl \approx \left(\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y}\right)\Delta x\,\Delta y
+\end{equation}
+</div>
+<p>\(\Delta x\,\Delta y\)는 사각형의 넓이이고, 괄호 안이 curl의 \(z\) 성분입니다.</p>
+
+<h3>통째로 도는 흐름</h3>
+<p>각속도 \(\Omega\)로 통째로 도는 흐름은 \(u = -\Omega y\), \(v = \Omega x\)입니다. 괄호 안에 넣으면 curl은 \(2\Omega\)입니다.</p>
+<div class="eq">
+\[
+  \frac{\partial v}{\partial x}-\frac{\partial u}{\partial y} = \Omega - (-\Omega) = 2\Omega
+\]
+</div>
+<p>속도 \(\mathbf{u}\)의 curl을 <strong>와도</strong>(vorticity)라고 하고 \(\boldsymbol{\omega}=\nabla\times\mathbf{u}\)로 씁니다.</p>
+</section>
+
+<section>
+<h2>5&ensp;스토크스 정리: 안쪽 변은 서로 지워진다</h2>
+<ol>
+<li>영역을 작은 타일로 나눕니다. 타일 하나의 순환은 curl의 법선 성분 × 타일의 넓이입니다(식&nbsp;\eqref{eq:tile}).</li>
+<li>모든 타일의 순환을 더합니다. 이웃한 타일이 함께 쓰는 변은 서로 반대 방향으로 한 번씩 지나가므로 지워집니다.</li>
+<li>바깥 경계만 남습니다.</li>
+</ol>
+<figure>
+<svg class="fig" viewBox="0 0 640 316" role="img" aria-label="2 × 2 타일의 순환. 안쪽 변의 화살표는 서로 반대라 지워지고 바깥 경계의 시계 반대 방향 화살표만 남는다.">
+<defs>
+<marker id="mo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="ho" d="M0 0L10 5L0 10z"/></marker>
+<marker id="mi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="hi" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="tile" x="14" y="14" width="130" height="130"/>
+<line class="ai" x1="46" y1="129" x2="112" y2="129" marker-end="url(#mi)"/>
+<line class="ai" x1="129" y1="112" x2="129" y2="46" marker-end="url(#mi)"/>
+<line class="ao" x1="112" y1="29" x2="46" y2="29" marker-end="url(#mo)"/>
+<line class="ao" x1="29" y1="46" x2="29" y2="112" marker-end="url(#mo)"/>
+<rect class="tile" x="144" y="14" width="130" height="130"/>
+<line class="ai" x1="176" y1="129" x2="242" y2="129" marker-end="url(#mi)"/>
+<line class="ao" x1="259" y1="112" x2="259" y2="46" marker-end="url(#mo)"/>
+<line class="ao" x1="242" y1="29" x2="176" y2="29" marker-end="url(#mo)"/>
+<line class="ai" x1="159" y1="46" x2="159" y2="112" marker-end="url(#mi)"/>
+<rect class="tile" x="14" y="144" width="130" height="130"/>
+<line class="ao" x1="46" y1="259" x2="112" y2="259" marker-end="url(#mo)"/>
+<line class="ai" x1="129" y1="242" x2="129" y2="176" marker-end="url(#mi)"/>
+<line class="ai" x1="112" y1="159" x2="46" y2="159" marker-end="url(#mi)"/>
+<line class="ao" x1="29" y1="176" x2="29" y2="242" marker-end="url(#mo)"/>
+<rect class="tile" x="144" y="144" width="130" height="130"/>
+<line class="ao" x1="176" y1="259" x2="242" y2="259" marker-end="url(#mo)"/>
+<line class="ao" x1="259" y1="242" x2="259" y2="176" marker-end="url(#mo)"/>
+<line class="ai" x1="242" y1="159" x2="176" y2="159" marker-end="url(#mi)"/>
+<line class="ai" x1="159" y1="176" x2="159" y2="242" marker-end="url(#mi)"/>
+<text class="big" x="320" y="154">→</text>
+<rect class="tile" x="366" y="14" width="260" height="260"/>
+<line class="gone" x1="496" y1="14" x2="496" y2="274"/>
+<line class="gone" x1="366" y1="144" x2="626" y2="144"/>
+<line class="ao" x1="398" y1="259" x2="464" y2="259" marker-end="url(#mo)"/>
+<line class="ao" x1="611" y1="112" x2="611" y2="46" marker-end="url(#mo)"/>
+<line class="ao" x1="464" y1="29" x2="398" y2="29" marker-end="url(#mo)"/>
+<line class="ao" x1="381" y1="46" x2="381" y2="112" marker-end="url(#mo)"/>
+<line class="ao" x1="528" y1="259" x2="594" y2="259" marker-end="url(#mo)"/>
+<line class="ao" x1="611" y1="242" x2="611" y2="176" marker-end="url(#mo)"/>
+<line class="ao" x1="594" y1="29" x2="528" y2="29" marker-end="url(#mo)"/>
+<line class="ao" x1="381" y1="176" x2="381" y2="242" marker-end="url(#mo)"/>
+<text x="144" y="304">타일마다 한 바퀴</text>
+<text x="496" y="304">바깥 경계만 남음</text>
+</svg>
+<figcaption>왼쪽: 타일마다 시계 반대 방향으로 돕니다. 안쪽 변의 빨간 점선 화살표는 둘씩 방향이 반대라 지워집니다. 오른쪽: 파란 바깥 경계의 화살표만 남습니다.</figcaption>
+</figure>
+<p>이 내용을 식으로 쓰면 다음과 같습니다. \(S\)는 면이고, \(\partial S\)는 그 면의 경계입니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:stokes}
+  \oint_{\partial S} \mathbf{F}\cdot\mathbf{t}\,dl = \iint_S (\nabla\times\mathbf{F})\cdot\mathbf{n}\,dA
+\end{equation}
+</div>
+<ul>
+<li><strong>왼쪽:</strong> 경계를 한 바퀴 도는 선적분</li>
+<li><strong>오른쪽:</strong> 안쪽 curl을 모두 더한 면적분</li>
+</ul>
+<p>이것이 켈빈–스토크스 정리(curl 정리)입니다. 경계가 같으면 평평한 원판이든 볼록한 반구든 결과가 같습니다.</p>
+
+<h3>보충: 정리를 쓸 수 있는 조건</h3>
+<p>영상에 없는 내용입니다. (<a href="https://openstax.org/books/calculus-volume-3/pages/6-7-stokes-theorem" target="_blank" rel="noopener">출처: OpenStax</a>)</p>
+<ul>
+<li>곡면이 매끄럽거나 매끄러운 조각들로 이루어지고, 경계의 방향과 \(\mathbf{n}\)이 오른손 법칙으로 맞아야 합니다.</li>
+<li>\(\mathbf{F}\)의 편미분이 곡면을 포함하는 영역에서 연속이어야 합니다.</li>
+</ul>
+
+<h3>보충: 조건이 깨지는 예, 점 소용돌이</h3>
+<p>이것도 영상에 없는 내용입니다.</p>
+<div class="eq">
+\[
+  \mathbf{F} = \left(\frac{-y}{x^2+y^2},\ \frac{x}{x^2+y^2},\ 0\right)
+\]
+</div>
+<p>원점 밖에서는 curl이 0입니다. 그러면 단위원을 도는 선적분도 0일 것 같지만, 직접 계산하면 그렇지 않습니다.</p>
+<p><strong>1단계.</strong> 단위원에서는 \(x=\cos t\), \(y=\sin t\)이고 \(x^2+y^2=1\)입니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+    \mathbf{F} &amp;= (-\sin t,\ \cos t,\ 0) \\
+    d\mathbf{r} &amp;= (-\sin t,\ \cos t,\ 0)\,dt
+  \end{aligned}
+\]
+</div>
+<p><strong>2단계.</strong> 내적을 구해 한 바퀴 적분합니다.</p>
+<div class="eq">
+\[
+  \oint \mathbf{F}\cdot d\mathbf{r} = \int_0^{2\pi}(\sin^2 t+\cos^2 t)\,dt = \int_0^{2\pi}1\,dt = 2\pi
+\]
+</div>
+<p>원점에서는 분모가 0이라 \(\mathbf{F}\)의 값이 없습니다. 원판이 원점을 포함하므로 원판에 정리를 쓸 수 없고, 그래서 0이 아닌 \(2\pi\)가 나와도 모순이 아닙니다.</p>
+</section>
+
+<section>
+<h2>6&ensp;2차원: 그린 정리</h2>
+<p>평면에서는 \(\mathbf{F}=(P,\,Q,\,0)\), \(\mathbf{n}=(0,\,0,\,1)\)로 놓습니다. \(\mathbf{n}\)과 내적하면 curl의 \(z\) 성분만 남으므로, 식&nbsp;\eqref{eq:stokes}는 다음과 같이 간단해집니다. \(D\)는 평면의 영역, \(C\)는 그 경계입니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:green}
+  \begin{aligned}
+    &amp;\oint_C (P\,dx + Q\,dy) \\
+    &amp;\quad = \iint_D \left(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\right)dA
+  \end{aligned}
+\end{equation}
+</div>
+
+<h3>예: 한 변이 1인 정사각형</h3>
+<p>\(P = xy\), \(Q = x^2\)일 때 양쪽을 따로 계산해 비교합니다.</p>
+<p><strong>면적분 1단계. 편미분합니다.</strong> \(x\)로 미분할 때 \(y\)는 상수로, \(y\)로 미분할 때 \(x\)는 상수로 봅니다.</p>
+<div class="eq">
+\[
+  \frac{\partial Q}{\partial x} = 2x, \qquad \frac{\partial P}{\partial y} = x
+\]
+</div>
+<p><strong>면적분 2단계. 빼서 적분합니다.</strong></p>
+<div class="eq">
+\[
+  \begin{aligned}
+    \iint_D (2x-x)\,dA &amp;= \int_0^1\!\!\int_0^1 x\,dx\,dy \\[4pt]
+    &amp;= \int_0^1 \left[\frac{x^2}{2}\right]_0^1 dy = \int_0^1 \frac12\,dy = \frac12
+  \end{aligned}
+\]
+</div>
+<p><strong>선적분. 네 변을 시계 반대 방향으로 돕니다.</strong> 수평인 변은 \(dy=0\), 수직인 변은 \(dx=0\)이므로 한 항씩만 남습니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">변</th><th scope="col">남는 적분</th><th scope="col">값</th></tr></thead>
+<tbody>
+<tr><td>아래 (\(y=0\))</td><td>\(\int_0^1 x\cdot 0\,dx\)</td><td class="num">0</td></tr>
+<tr><td>오른쪽 (\(x=1\))</td><td>\(\int_0^1 1\,dy\)</td><td class="num">1</td></tr>
+<tr><td>위 (\(y=1\))</td><td>\(\int_1^0 x\,dx\)</td><td class="num">−1/2</td></tr>
+<tr><td>왼쪽 (\(x=0\))</td><td>\(\int_1^0 0\,dy\)</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+<p>위쪽 변은 오른쪽에서 왼쪽으로 가므로 1에서 0까지 적분합니다. 그래서 음수입니다.</p>
+<div class="eq">
+\[
+  0 + 1 - \frac12 + 0 = \frac12
+\]
+</div>
+<p>면적분과 선적분이 모두 1/2로 같습니다.</p>
+</section>
+
+<section>
+<h2>7&ensp;3차원: 휘어진 곡면 위의 스토크스 정리</h2>
+<p>그릇을 엎어 놓은 모양의 포물면에서 확인합니다.</p>
+<ul>
+<li><strong>곡면:</strong> \(z = 1 - x^2 - y^2\) (\(z \ge 0\)), \(\mathbf{n}\)은 위쪽</li>
+<li><strong>경계:</strong> 바닥(\(z=0\))의 단위원</li>
+<li><strong>벡터장:</strong> \(\mathbf{F} = (z,\ x,\ y)\)</li>
+</ul>
+
+<h3>curl 구하기</h3>
+<p>성분을 차례로 계산합니다. 자기 자신으로 미분하면 1, 다른 변수로 미분하면 0입니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+    x\ \text{성분:}\quad &amp; \frac{\partial y}{\partial y}-\frac{\partial x}{\partial z} = 1 - 0 = 1 \\[6pt]
+    y\ \text{성분:}\quad &amp; \frac{\partial z}{\partial z}-\frac{\partial y}{\partial x} = 1 - 0 = 1 \\[6pt]
+    z\ \text{성분:}\quad &amp; \frac{\partial x}{\partial x}-\frac{\partial z}{\partial y} = 1 - 0 = 1
+  \end{aligned}
+\]
+</div>
+<p>따라서 \(\nabla\times\mathbf{F} = (1,\,1,\,1)\)입니다.</p>
+
+<h3>방법 1: 경계의 선적분</h3>
+<p><strong>1단계. 경계를 \(t\)로 나타냅니다.</strong> \(x=\cos t\), \(y=\sin t\), \(z=0\)입니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+    \mathbf{F} &amp;= (0,\ \cos t,\ \sin t) \\
+    d\mathbf{r} &amp;= (-\sin t,\ \cos t,\ 0)\,dt
+  \end{aligned}
+\]
+</div>
+<p><strong>2단계. 내적을 구합니다.</strong> 같은 성분끼리 곱해서 더합니다.</p>
+<div class="eq">
+\[
+  \mathbf{F}\cdot d\mathbf{r} = (0 + \cos^2 t + 0)\,dt = \cos^2 t\,dt
+\]
+</div>
+<p><strong>3단계. 적분합니다.</strong> 반각 공식 \(\cos^2 t = \frac{1+\cos 2t}{2}\)를 씁니다. \(\cos 2t\)는 한 바퀴 적분하면 0입니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+    \oint \mathbf{F}\cdot d\mathbf{r} &amp;= \int_0^{2\pi}\cos^2 t\,dt = \int_0^{2\pi}\frac{1+\cos 2t}{2}\,dt \\[4pt]
+    &amp;= \frac{2\pi}{2} + 0 = \pi
+  \end{aligned}
+\]
+</div>
+
+<h3>방법 2: 포물면의 면적분</h3>
+<p><strong>1단계. \(\mathbf{n}\,dA\)를 구합니다.</strong> 곡면에서 \(x\) 방향과 \(y\) 방향으로 조금 움직인 두 벡터의 외적입니다. \(z\)를 \(x\)로 미분하면 \(-2x\), \(y\)로 미분하면 \(-2y\)입니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+    \mathbf{n}\,dA &amp;= (1,\,0,\,-2x)\times(0,\,1,\,-2y)\,dx\,dy \\
+    &amp;= (2x,\ 2y,\ 1)\,dx\,dy
+  \end{aligned}
+\]
+</div>
+<p><strong>2단계. curl과 내적합니다.</strong></p>
+<div class="eq">
+\[
+  (1,\,1,\,1)\cdot(2x,\,2y,\,1) = 2x+2y+1
+\]
+</div>
+<p><strong>3단계. 단위 원판에서 적분합니다.</strong> 원판은 좌우, 위아래로 대칭이라 \(x\)와 \(y\)의 항은 0입니다. 1을 적분하면 원판의 넓이 \(\pi\)입니다.</p>
+<div class="eq">
+\[
+  \iint_{x^2+y^2\le 1} (2x+2y+1)\,dx\,dy = 0 + 0 + \pi = \pi
+\]
+</div>
+
+<h3>방법 3: 같은 경계의 평평한 원판</h3>
+<p>평평한 원판에서는 \(\mathbf{n}=(0,\,0,\,1)\)이므로 curl의 \(z\) 성분 1만 남습니다. 값은 \(1 \times \pi = \pi\)입니다.</p>
+<p>세 방법의 답이 모두 \(\pi\)입니다. 경계가 같으면 면이 휘어져도 결과가 같습니다.</p>
+</section>
+
+<section>
+<h2>8&ensp;넓이 공식: 처음 질문의 답</h2>
+<p>1을 면적분하면 넓이가 됩니다. 그래서 그린 정리(식&nbsp;\eqref{eq:green})의 괄호 안이 1이 되도록 \(P\)와 \(Q\)를 고릅니다.</p>
+<div class="eq">
+\[
+  \frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y} = 1
+\]
+</div>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">고른 \(P,\ Q\)</th><th scope="col">괄호 안</th><th scope="col">넓이 공식</th></tr></thead>
+<tbody>
+<tr><td>\(P=0\)<br>\(Q=x\)</td><td>1 − 0<br>= 1</td><td>\(A = \oint x\,dy\)</td></tr>
+<tr><td>\(P=-y\)<br>\(Q=0\)</td><td>0 − (−1)<br>= 1</td><td>\(A = -\oint y\,dx\)</td></tr>
+<tr><td>\(P=-y/2\)<br>\(Q=x/2\)</td><td>1/2 − (−1/2)<br>= 1</td><td>\(A = \frac12\oint (x\,dy - y\,dx)\)</td></tr>
+</tbody>
+</table>
+</div>
+<p>이것이 처음 질문의 답입니다. 경계를 돌며 좌표를 곱해서 더하면 넓이가 나옵니다.</p>
+<p><strong>주의:</strong> 경계는 시계 반대 방향으로 돕니다. 시계 방향으로 돌면 부호가 바뀝니다.</p>
+</section>
+
+<section>
+<h2>9&ensp;예제 1: 직사각형</h2>
+<p>가로 \(a\), 세로 \(b\)인 직사각형의 왼쪽 아래 꼭짓점을 원점에 놓고 \(A = \oint x\,dy\)를 씁니다.</p>
+<ul>
+<li><strong>아래와 위:</strong> 수평으로 움직이므로 \(dy = 0\), 값은 0입니다.</li>
+<li><strong>왼쪽:</strong> \(x = 0\)이므로 값은 0입니다.</li>
+<li><strong>오른쪽:</strong> \(x = a\)이고 \(y\)가 0에서 \(b\)까지 변합니다.</li>
+</ul>
+<p>오른쪽 변만 남습니다.</p>
+<div class="eq">
+\[
+  A = \int_0^b a\,dy = ab
+\]
+</div>
+<p>가로 × 세로와 같습니다.</p>
+</section>
+
+<section>
+<h2>10&ensp;예제 2: 사다리꼴과 신발끈 공식</h2>
+<p>꼭짓점이 (0, 0) → (4, 0) → (3, 2) → (1, 2)인 사다리꼴의 넓이를 구합니다.</p>
+<figure>
+<svg class="fig trap" viewBox="0 0 480 270" role="img" aria-label="꼭짓점이 (0, 0), (4, 0), (3, 2), (1, 2)인 사다리꼴. 화살표는 시계 반대 방향으로 돈다.">
+<defs>
+<marker id="mt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="ho" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<polygon class="tile" points="70,220 410,220 325,50 155,50"/>
+<line class="edge" x1="70" y1="220" x2="410" y2="220"/>
+<line class="ao" x1="172.0" y1="220.0" x2="274.0" y2="220.0" marker-end="url(#mt)"/>
+<line class="edge" x1="410" y1="220" x2="325" y2="50"/>
+<line class="ao" x1="384.5" y1="169.0" x2="359.0" y2="118.0" marker-end="url(#mt)"/>
+<line class="edge" x1="325" y1="50" x2="155" y2="50"/>
+<line class="ao" x1="274.0" y1="50.0" x2="223.0" y2="50.0" marker-end="url(#mt)"/>
+<line class="edge" x1="155" y1="50" x2="70" y2="220"/>
+<line class="ao" x1="129.5" y1="101.0" x2="104.0" y2="152.0" marker-end="url(#mt)"/>
+<circle class="dot" cx="70" cy="220" r="5"/>
+<circle class="dot" cx="410" cy="220" r="5"/>
+<circle class="dot" cx="325" cy="50" r="5"/>
+<circle class="dot" cx="155" cy="50" r="5"/>
+<text x="70" y="252">(0, 0)</text>
+<text x="410" y="252">(4, 0)</text>
+<text x="335" y="34">(3, 2)</text>
+<text x="145" y="34">(1, 2)</text>
+<text class="val" x="240" y="252">0</text>
+<text class="val" x="398" y="132">7</text>
+<text class="val" x="240" y="34">0</text>
+<text class="val" x="80" y="132">−1</text>
+</svg>
+<figcaption>화살표는 시계 반대 방향입니다. 변 옆의 숫자는 그 변에서 구한 \(\int x\,dy\)의 값입니다.</figcaption>
+</figure>
+<p><strong>1단계. 직선 변의 공식을 씁니다.</strong> 직선 변에서는 \(x\)의 평균 \(\bar{x}\)에 \(y\)가 변한 양 \(\Delta y\)를 곱하면 됩니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:edge}
+  \int_{\text{변}} x\,dy = \bar{x}\,\Delta y
+\end{equation}
+</div>
+<p><strong>2단계. 변마다 계산합니다.</strong> 수평인 두 변은 \(\Delta y = 0\)이라 0입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">변</th><th scope="col">\(\bar{x}\)</th><th scope="col">\(\Delta y\)</th><th scope="col">\(\bar{x}\,\Delta y\)</th></tr></thead>
+<tbody>
+<tr><td>오른쪽<br>(4, 0) → (3, 2)</td><td class="num">(4 + 3)/2 = 3.5</td><td class="num">2 − 0 = 2</td><td class="num">7</td></tr>
+<tr><td>왼쪽<br>(1, 2) → (0, 0)</td><td class="num">(1 + 0)/2 = 0.5</td><td class="num">0 − 2 = −2</td><td class="num">−1</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>3단계. 더합니다.</strong></p>
+<div class="eq">
+\[
+  A = 7 + (-1) + 0 + 0 = 6
+\]
+</div>
+<p>사다리꼴 공식 (4 + 2)/2 × 2 = 6과 같습니다.</p>
+
+<h3>신발끈 공식</h3>
+<p>같은 계산을 \(A = \frac12\oint (x\,dy - y\,dx)\)로 하면 꼭짓점 좌표만으로 넓이가 나옵니다. 이것이 <strong>신발끈 공식</strong>(shoelace formula)입니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:shoelace}
+  A = \frac12\sum_i (x_i y_{i+1} - x_{i+1} y_i)
+\end{equation}
+</div>
+<p>\((x_i,\,y_i)\)는 지금 꼭짓점, \((x_{i+1},\,y_{i+1})\)은 다음 꼭짓점입니다. 마지막 꼭짓점의 다음은 첫 꼭짓점입니다. 스스로 만나지 않는 다각형이어야 하고, 꼭짓점은 시계 반대 방향으로 씁니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">지금 → 다음</th><th scope="col">\(x_i y_{i+1} - x_{i+1} y_i\)</th><th scope="col">값</th></tr></thead>
+<tbody>
+<tr><td>(0, 0) → (4, 0)</td><td class="num">0·0 − 4·0</td><td class="num">0</td></tr>
+<tr><td>(4, 0) → (3, 2)</td><td class="num">4·2 − 3·0</td><td class="num">8</td></tr>
+<tr><td>(3, 2) → (1, 2)</td><td class="num">3·2 − 1·2</td><td class="num">4</td></tr>
+<tr><td>(1, 2) → (0, 0)</td><td class="num">1·0 − 0·2</td><td class="num">0</td></tr>
+</tbody>
+</table>
+</div>
+<div class="eq">
+\[
+  A = \frac12(0 + 8 + 4 + 0) = \frac{12}{2} = 6
+\]
+</div>
+<p>앞의 답과 같습니다. 이 공식은 CAD, GIS, 유한요소 프로그램에서 다각형의 넓이를 계산할 때 씁니다.</p>
+</section>
+
+<section>
+<h2>11&ensp;예제 3: 타원, 어려운 선적분, 반구</h2>
+
+<h3>타원의 넓이</h3>
+<p><strong>1단계. 경계를 \(t\)로 나타내고 미분합니다.</strong></p>
+<div class="eq">
+\[
+  \begin{aligned}
+    x &amp;= a\cos t, &amp; dx &amp;= -a\sin t\,dt \\
+    y &amp;= b\sin t, &amp; dy &amp;= b\cos t\,dt
+  \end{aligned}
+\]
+</div>
+<p><strong>2단계. \(x\,dy - y\,dx\)를 구합니다.</strong> \(\cos^2 t+\sin^2 t = 1\)을 씁니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+    x\,dy - y\,dx &amp;= \left(ab\cos^2 t + ab\sin^2 t\right)dt \\
+    &amp;= ab\,dt
+  \end{aligned}
+\]
+</div>
+<p><strong>3단계. 한 바퀴 적분합니다.</strong></p>
+<div class="eq">
+\[
+  A = \frac12\int_0^{2\pi} ab\,dt = \frac12\cdot ab\cdot 2\pi = \pi ab
+\]
+</div>
+<p>\(a=b=r\)이면 원의 넓이 \(\pi r^2\)입니다.</p>
+
+<h3>어려운 선적분을 쉬운 면적분으로</h3>
+<p>\(\mathbf{F}=(-y^3,\ x^3)\)을 단위원을 따라 적분합니다. 선적분을 직접 하면 \(\sin^4 t+\cos^4 t\)를 적분해야 합니다. 그린 정리를 쓰면 더 쉽습니다.</p>
+<p><strong>1단계. curl의 \(z\) 성분을 구합니다.</strong> \(r\)은 원점에서 잰 거리이고 \(x^2+y^2=r^2\)입니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+    \frac{\partial (x^3)}{\partial x}-\frac{\partial (-y^3)}{\partial y} &amp;= 3x^2 + 3y^2 \\
+    &amp;= 3r^2
+  \end{aligned}
+\]
+</div>
+<p><strong>2단계. 극좌표로 적분합니다.</strong> 극좌표에서 작은 넓이는 \(dA = r\,dr\,d\theta\)이므로 \(r\)이 하나 더 붙습니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+    \int_0^{2\pi}\!\!\int_0^1 3r^2\cdot r\,dr\,d\theta &amp;= 2\pi\int_0^1 3r^3\,dr \\[4pt]
+    &amp;= 2\pi\left[\frac{3r^4}{4}\right]_0^1 = 2\pi\cdot\frac34 = \frac{3\pi}{2}
+  \end{aligned}
+\]
+</div>
+
+<h3>어려운 면적분을 쉬운 선적분으로</h3>
+<p>\(\mathbf{F}=(-y,\ x,\ 0)\)이고 면은 반지름 1인 볼록한 반구입니다. curl은 \((0,\,0,\,2)\)입니다. 반구 위에서 직접 적분하는 대신 경계인 단위원을 돕니다.</p>
+<p><strong>1단계. 경계에서 내적을 구합니다.</strong> \(x=\cos t\), \(y=\sin t\)를 넣습니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+    \mathbf{F}\cdot d\mathbf{r} &amp;= (-\sin t)(-\sin t)\,dt + (\cos t)(\cos t)\,dt \\
+    &amp;= (\sin^2 t+\cos^2 t)\,dt = dt
+  \end{aligned}
+\]
+</div>
+<p><strong>2단계. 한 바퀴 적분합니다.</strong></p>
+<div class="eq">
+\[
+  \oint \mathbf{F}\cdot d\mathbf{r} = \int_0^{2\pi} dt = 2\pi
+\]
+</div>
+<p><strong>확인.</strong> 경계가 같은 평평한 원판에서는 curl의 \(z\) 성분 2에 넓이 \(\pi\)를 곱해 \(2 \times \pi = 2\pi\)입니다. 답이 같습니다.</p>
+</section>
+
+<section>
+<h2>12&ensp;일반 공식: 스칼라, 벡터, 텐서</h2>
+<p>스토크스 정리는 벡터뿐 아니라 스칼라와 텐서에도 쓸 수 있습니다. 하나의 식으로 쓰면 다음과 같습니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:general}
+  \oint_{\partial S} \mathbf{t}\circ\square\,dl = \iint_S (\mathbf{n}\times\nabla)\circ\square\,dA
+\end{equation}
+</div>
+<ul>
+<li>\(\square\)는 빈칸입니다. 스칼라, 벡터, 텐서 가운데 하나를 넣습니다.</li>
+<li>\(\circ\)는 곱하기, 내적, 외적 가운데 하나입니다.</li>
+<li>선적분의 \(\mathbf{t}\)를 면적분에서 \(\mathbf{n}\times\nabla\)로 바꾸면 됩니다. \(\mathbf{n}\times\nabla\)는 면을 따라서만 미분합니다.</li>
+</ul>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">\(\square\)에 넣는 것</th><th scope="col">식</th></tr></thead>
+<tbody>
+<tr><td>스칼라 \(\varphi\)</td><td>\(\begin{aligned}&amp;\oint \varphi\,\mathbf{t}\,dl \\ &amp;= \iint \mathbf{n}\times\nabla\varphi\,dA\end{aligned}\)</td></tr>
+<tr><td>벡터 \(\mathbf{F}\)<br>(내적)</td><td>\(\begin{aligned}&amp;\oint \mathbf{F}\cdot\mathbf{t}\,dl \\ &amp;= \iint (\mathbf{n}\times\nabla)\cdot\mathbf{F}\,dA \\ &amp;= \iint (\nabla\times\mathbf{F})\cdot\mathbf{n}\,dA\end{aligned}\)</td></tr>
+<tr><td>벡터 \(\mathbf{F}\)<br>(외적)</td><td>\(\begin{aligned}&amp;\oint \mathbf{t}\times\mathbf{F}\,dl \\ &amp;= \iint (\mathbf{n}\times\nabla)\times\mathbf{F}\,dA\end{aligned}\)</td></tr>
+<tr><td>텐서 \(\boldsymbol{\sigma}\)</td><td>\(\begin{aligned}&amp;\oint \mathbf{t}\cdot\boldsymbol{\sigma}\,dl \\ &amp;= \iint (\mathbf{n}\times\nabla)\cdot\boldsymbol{\sigma}\,dA\end{aligned}\)</td></tr>
+</tbody>
+</table>
+</div>
+<p>벡터를 내적으로 넣은 줄이 5절의 식&nbsp;\eqref{eq:stokes}입니다. \(\nabla\)는 뒤에 오는 양만 미분하고 \(\mathbf{n}\)은 미분하지 않습니다.</p>
+<p><strong>보충:</strong> 네 식은 포물면 \(z = 1 - x^2 - y^2\) 위에서 임의로 고른 \(\varphi\), \(\mathbf{F}\), \(\boldsymbol{\sigma}\)로 양변을 수치 적분해 모든 성분이 같음을 확인했습니다.</p>
+</section>
+
+<section>
+<h2>13&ensp;유체의 소용돌이: 순환과 와도</h2>
+<p>스토크스 정리의 \(\mathbf{F}\)에 유체의 속도 \(\mathbf{u}\)를 넣으면 순환 \(\Gamma\)가 됩니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:circulation}
+  \Gamma = \oint_C \mathbf{u}\cdot\mathbf{t}\,dl = \iint \boldsymbol{\omega}\cdot\mathbf{n}\,dA
+\end{equation}
+</div>
+<p>순환은 안쪽에 퍼져 있는 와도의 합입니다.</p>
+
+<h3>통째로 도는 흐름에서 확인하기</h3>
+<p>흐름은 \(\mathbf{u}=\Omega(-y,\,x)\)이고, 반지름 \(R\)인 원을 돕니다.</p>
+<ul>
+<li><strong>선적분:</strong> 원 위의 속력은 어디서나 \(\Omega R\)이고 방향은 접선 방향입니다. 여기에 둘레 \(2\pi R\)을 곱합니다.</li>
+<li><strong>면적분:</strong> 와도는 어디서나 \(2\Omega\)입니다(4절). 여기에 넓이 \(\pi R^2\)을 곱합니다.</li>
+</ul>
+<div class="eq">
+\[
+  \begin{aligned}
+    \text{선적분:}\quad \Omega R \times 2\pi R &amp;= 2\pi\Omega R^2 \\
+    \text{면적분:}\quad 2\Omega \times \pi R^2 &amp;= 2\pi\Omega R^2
+  \end{aligned}
+\]
+</div>
+
+<h3>날개의 양력</h3>
+<p>2차원 날개에서 단위 길이당 양력 \(L'\)은 순환에 비례합니다. 이것이 쿠타–주콥스키 정리입니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:lift}
+  L' = \rho U \Gamma
+\end{equation}
+</div>
+<p>\(\rho\)는 공기 밀도, \(U\)는 멀리서 오는 바람의 속력입니다.</p>
+<p><strong>보충:</strong> 식&nbsp;\eqref{eq:lift}의 \(\Gamma\)는 <strong>시계 방향을 양</strong>으로 잡은 값입니다(바람이 왼쪽에서 오른쪽으로 불 때 위쪽 양력). 앞에서 쓴 시계 반대 방향 규칙과 부호가 반대입니다. (<a href="https://en.wikipedia.org/wiki/Kutta%E2%80%93Joukowski_theorem" target="_blank" rel="noopener">출처: Wikipedia</a>)</p>
+</section>
+
+<section>
+<h2>14&ensp;핵심</h2>
+<ul>
+<li>안쪽의 순환은 서로 지워지고 경계만 남습니다. 그래서 경계의 선적분과 안쪽 curl의 면적분이 같습니다.</li>
+<li>평면에서는 그린 정리, 휘어진 곡면에서는 스토크스 정리입니다.</li>
+<li>적분이 어려우면 경계와 면 가운데 쉬운 쪽으로 바꿉니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>15&ensp;보충: 파이썬으로 확인하기</h2>
+<p>영상에 없는 내용입니다. 앞의 예제를 숫자로 적분해 봅니다. 외부 라이브러리는 필요 없습니다. 코드를 내려받은 폴더에서 다음과 같이 실행합니다.</p>
+<pre><code>python stokes_check.py</code></pre>
+<p>파이썬 코드 전체: <a href="https://github.com/seejokim1/seejokim1.github.io/blob/main/Eng_Math/stokes_check.py" target="_blank" rel="noopener">stokes_check.py</a></p>
+<p>직접 실행한 결과입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">예제</th><th scope="col">정확한 값</th><th scope="col">선적분</th><th scope="col">면적분</th></tr></thead>
+<tbody>
+<tr><td>그린 정리<br>\(\mathbf{F}=(xy,\,x^2)\)</td><td>1/2</td><td class="num">0.5000</td><td>0.5000</td></tr>
+<tr><td>포물면<br>\(\mathbf{F}=(z,\,x,\,y)\)</td><td>\(\pi\) ≈ 3.1416</td><td class="num">3.1416</td><td>포물면 3.1416<br>원판 3.1416</td></tr>
+<tr><td>사다리꼴<br>(신발끈 공식)</td><td>6</td><td class="num">6.0000</td><td>–</td></tr>
+<tr><td>타원<br>\(a=3,\ b=2\)</td><td>\(6\pi\) ≈ 18.8496</td><td class="num">18.8496</td><td>–</td></tr>
+<tr><td>어려운 선적분<br>\(\mathbf{F}=(-y^3,\,x^3)\)</td><td>\(3\pi/2\) ≈ 4.7124</td><td class="num">4.7124</td><td>원판 4.7122</td></tr>
+<tr><td>반구<br>\(\mathbf{F}=(-y,\,x,\,0)\)</td><td>\(2\pi\) ≈ 6.2832</td><td class="num">6.2832</td><td>반구 6.2834<br>원판 6.2832</td></tr>
+<tr><td>점 소용돌이<br>(정리를 쓸 수 없음)</td><td>–</td><td class="num">6.2832</td><td>원점 밖의 curl은 0</td></tr>
+</tbody>
+</table>
+</div>
+<p>4.7122와 6.2834의 작은 차이는 적분 구간을 유한한 개수로 나눈 오차입니다.</p>
+</section>
+
+<section>
+<h2>16&ensp;함께 생각해 볼 질문</h2>
+<ol>
+<li>경계를 시계 방향으로 돌며 \(\oint x\,dy\)를 구하면 넓이는 어떻게 나올까?</li>
+<li>꼭짓점이 (0, 0), (5, 0), (6, 3), (2, 4)인 사각형의 넓이를 신발끈 공식으로 구해 보자.</li>
+<li>점 소용돌이에서 원점을 둘러싸지 않는 작은 원을 돌면 선적분은 얼마일까?</li>
+</ol>
+</section>
+
+<section>
+<h2>영상에 덧붙이는 설명</h2>
+<ul>
+<li>스토크스 정리를 쓸 수 있는 조건과 점 소용돌이 예는 영상에 없는 보충입니다.</li>
+<li>날개 양력 식의 \(\Gamma\)는 시계 방향이 양입니다. 영상 앞부분의 시계 반대 방향 규칙과 부호가 반대입니다.</li>
+<li>파이썬 확인은 영상에 없는 보충입니다.</li>
+<li>풀이의 중간 단계는 따라오기 쉽도록 이 페이지에서 더 자세히 풀어 썼습니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>참고 문헌</h2>
+<ol>
+<li id="ref1">G. Strang, E. Herman, <em>Calculus Volume 3</em>, OpenStax, 6.4 Green’s Theorem, 6.7 Stokes’ Theorem. <a href="https://openstax.org/books/calculus-volume-3/pages/6-7-stokes-theorem">https://openstax.org/books/calculus-volume-3/pages/6-7-stokes-theorem</a></li>
+</ol>
+</section>
+
+</main>
+
+<footer>
+<p>Engineering Academy © Prof. See Jo Kim</p>
+</footer>
+
+</body>
+</html>
