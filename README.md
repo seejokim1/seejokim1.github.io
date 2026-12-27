@@ -10,6 +10,7 @@ https://seejokim.org/
 ### [Numerical Analysis](https://seejokim.org/numerical-analysis/)
 
 - [보충: 가우스 구적법](https://seejokim.org/numerical-analysis/gauss-quadrature.html) (Ch5)
+- [보충: FDM · FEM · FVM 비교와 실험 앱](https://seejokim.org/numerical-analysis/fdm-fem-fvm.html) (Ch11, Ch12) ([YouTube](https://www.youtube.com/watch?v=aceKi7Ii4nA))
 
 ### [Computational Fluid Dynamics](https://seejokim.org/cfd/)
 
