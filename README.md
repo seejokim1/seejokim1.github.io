@@ -26,3 +26,4 @@ https://seejokim.org/
 ### [Engineering Mathematics](https://seejokim.org/Eng_Math/)
 
 - [둘레를 한 바퀴 돌면 넓이가 나온다?](https://seejokim.org/Eng_Math/stokes.html): 그린 정리에서 스토크스 정리까지 ([YouTube](https://www.youtube.com/watch?v=bdTkoxoL9IQ))
+- [지우개로 보는 벡터와 행렬](https://seejokim.org/Eng_Math/eraser-matrix.html): 행렬은 숫자 표가 아니라 공간을 바꾸는 기계 ([YouTube](https://www.youtube.com/watch?v=YLdSjrBc5No))
