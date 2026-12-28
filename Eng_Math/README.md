@@ -25,3 +25,14 @@ Prof. See Jo Kim (김시조)의 공학수학 강의입니다.
 - 실험 앱: https://seejokim.org/Eng_Math/eraser-matrix.html#app
 - 강의 영상: https://www.youtube.com/watch?v=YLdSjrBc5No
 - 유튜브 채널: [Engineering Academy by Prof. See Jo Kim](https://www.youtube.com/@SeeJo-Kim)
+
+## 나뭇잎을 떨어뜨리면 회전할까?
+
+회전하는 유동과 curl, 스토크스 정리 제2탄
+
+개울에 떨어뜨린 나뭇잎이 도는지 따져 보면서 와도와 curl의 뜻을 알아보는 강의입니다. 잎이 와도의 절반으로 도는 까닭부터 2차원과 3차원 curl 계산, 스토크스 정리, 굽이진 개울, 태풍, 소용돌이 관, 칼만 와류까지 다룹니다. 공학수학과 유체역학을 처음 배우는 학부생과 일반인을 위한 강의입니다. 흐름 위에 나뭇잎을 띄워 보는 실험 앱과 수학 보충이 들어 있습니다. 영상은 Python Manim 애니메이션이고, 내레이션은 AI 음성으로 만들었습니다.
+
+- 강의 페이지: https://seejokim.org/Eng_Math/leaf-vorticity.html
+- 실험 앱: https://seejokim.org/Eng_Math/leaf-vorticity.html#app
+- 강의 영상: https://www.youtube.com/watch?v=mbhQNfCWMII
+- 유튜브 채널: [Engineering Academy by Prof. See Jo Kim](https://www.youtube.com/@SeeJo-Kim)
