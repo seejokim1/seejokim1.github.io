@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROS 2 Jazzy, AMR 노드 설계와 rclpy 실전 | Engineering Academy</title>
+<meta name="description" content="거북이로 시작해 내 파이썬 패키지까지. ROS 2 Jazzy에서 rclpy 노드를 만들고 빌드하고, 자주 만나는 오류 6가지를 고치는 강의입니다. 연습 앱으로 노드와 콜백의 원리를 익힙니다.">
+<style>
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+background:#f4f6f9;
+color:#333;
+}
+
+header{
+background:#1865F2;
+color:white;
+text-align:center;
+padding:40px;
+word-break:keep-all;
+}
+
+header h1{
+margin:0;
+font-size:40px;
+}
+
+header p{
+margin:10px;
+}
+
+nav{
+background:white;
+text-align:center;
+padding:15px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+nav a{
+display:inline-block;
+margin:0 20px;
+text-decoration:none;
+font-weight:bold;
+color:#333;
+}
+
+nav a:hover{
+color:#1865F2;
+}
+
+/* 본문: 사이트의 카드 모양 */
+main{
+box-sizing:border-box;
+width:90%;
+max-width:800px;
+margin:40px auto 0;
+padding:40px 40px 30px;
+background:white;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+line-height:1.8;
+word-break:keep-all;
+overflow-wrap:break-word;
+}
+
+main h2{
+margin:36px 0 10px;
+font-size:24px;
+line-height:1.4;
+color:#1865F2;
+}
+
+main a{
+color:#1865F2;
+}
+
+main li{
+margin:6px 0;
+}
+
+/* 영상: 화면 폭에 맞춰 16:9 */
+.video iframe{
+display:block;
+width:100%;
+aspect-ratio:16/9;
+border:0;
+border-radius:6px;
+}
+
+/* 영상 목차 */
+.toc{
+list-style:none;
+margin:0;
+padding:0;
+}
+
+.toc a{
+display:flex;
+gap:14px;
+padding:4px 0;
+text-decoration:none;
+}
+
+.toc a:hover{
+text-decoration:underline;
+}
+
+.toc .t{
+flex:0 0 2.6em;
+text-align:right;
+font-weight:bold;
+font-variant-numeric:tabular-nums;
+}
+
+/* 좁은 화면에서는 긴 수식과 표만 옆으로 밀어 본다 */
+.eq, .tbl{
+overflow-x:auto;
+overflow-y:hidden;
+padding:4px 0;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+line-height:1.5;
+}
+
+th, td{
+padding:10px 12px;
+border-bottom:1px solid #d9dee6;
+text-align:left;
+}
+
+th{
+border-bottom:2px solid #1865F2;
+}
+
+.num{
+white-space:nowrap;
+}
+
+thead td{
+border-bottom:2px solid #1865F2;
+}
+
+tbody th{
+font-weight:normal;
+border-bottom:1px solid #d9dee6;
+}
+
+main h4{
+margin:24px 0 6px;
+font-size:17px;
+line-height:1.4;
+}
+
+/* 코드: 긴 줄은 상자 안에서 옆으로 밀어 본다 */
+code{
+font-family:Consolas, Menlo, monospace;
+font-size:0.92em;
+background:#eef2f8;
+padding:1px 5px;
+border-radius:4px;
+overflow-wrap:anywhere;
+}
+
+pre{
+margin:16px 0;
+padding:14px 16px;
+background:#eef2f8;
+border-radius:6px;
+overflow-x:auto;
+line-height:1.55;
+font-size:15px;
+}
+
+pre code{
+padding:0;
+background:none;
+overflow-wrap:normal;
+}
+
+/* 그림 */
+figure{
+margin:16px 0;
+text-align:center;
+}
+
+figcaption{
+margin-top:8px;
+font-size:15px;
+line-height:1.5;
+}
+
+.fig{
+display:block;
+width:100%;
+max-width:640px;
+height:auto;
+margin:0 auto;
+}
+
+.sq{ max-width:480px; }
+.fig text{ font-size:22px; text-anchor:middle; fill:#333; }
+.fig .left{ text-anchor:start; }
+.fig .big{ font-weight:bold; }
+.fig .val{ font-weight:bold; fill:#1865F2; }
+
+/* 수식 안의 한글은 본문 글꼴로 */
+mjx-utext{ font-family:Arial, Helvetica, sans-serif !important; }
+
+/* 짧은 명령은 중간에서 끊지 않는다 */
+.nb, td:nth-child(2):not(:last-child) code{ white-space:nowrap; }
+
+/* 휴대폰에서 넓은 표는 상자 안에서 옆으로 민다 */
+.tbl.names th code{ white-space:nowrap; }
+.swipe{ display:none; }
+
+/* 핵심 한 문장 */
+.key{
+margin:20px 0;
+padding:14px 16px;
+background:#eef2f8;
+border-radius:6px;
+text-align:center;
+font-size:20px;
+font-weight:bold;
+}
+
+footer{
+margin-top:60px;
+background:#222;
+color:white;
+text-align:center;
+padding:30px;
+}
+
+/* 맨 앞의 알림 */
+.alert{
+margin:0 0 28px;
+padding:16px 20px;
+background:#fff4e5;
+border:2px solid #c2410c;
+border-radius:8px;
+}
+
+main .alert h2{ margin:0 0 6px; color:#b03a09; }
+.alert p, .alert ul{ margin:8px 0; }
+
+/* 코드 상자와 복사 버튼 */
+.code{ margin:16px 0; border-radius:6px; background:#eef2f8; overflow:hidden; }
+.code .bar{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 8px 6px 16px; background:#dbe4f3; font-size:14px; line-height:1.4; }
+.code pre{ margin:0; border-radius:0; }
+.copy{ min-width:84px; padding:6px 12px; border:1px solid #1865F2; border-radius:6px; background:white; color:#1865F2; font:inherit; font-weight:bold; cursor:pointer; }
+.copy:hover{ background:#1865F2; color:white; }
+a:focus-visible, .copy:focus-visible, pre:focus-visible{ outline:3px solid #f59e0b; outline-offset:-2px; }
+
+@media (max-width:600px){
+header{ padding:30px 15px; }
+header h1{ font-size:28px; }
+nav a{ margin:4px 10px; }
+main{ width:94%; padding:12px 12px 20px; }
+table{ font-size:90%; }
+th, td{ padding:8px 4px; }
+.eq{ font-size:77%; }
+.tbl.roomy table{ min-width:620px; }
+.swipe{ display:block; }
+.tbl.names code{ font-size:10.5px; padding:2px 3px; }
+.tbl.names th, .tbl.names td{ padding-left:2px; padding-right:2px; }
+main ol, main ul:not(.toc){ padding-left:24px; }
+pre{ padding:12px; font-size:13px; }
+}
+
+/* 인쇄: A4, 메뉴와 바닥글과 영상은 빼고 흰 바탕에 찍는다 */
+@page{ size:A4; margin:20mm; }
+@media print{
+body{ background:white; font-size:11pt; }
+nav, footer, .video iframe{ display:none; }
+header{ background:none; color:black; padding:0; }
+header h1{ font-size:20pt; }
+main{ width:auto; max-width:none; margin:0; padding:0; border-radius:0; box-shadow:none; line-height:1.6; }
+main h2{ color:black; font-size:14pt; break-after:avoid; }
+mjx-container[display="true"]{ margin:0.5em 0 !important; }
+.eq, .tbl, li, figure, pre{ break-inside:avoid; }
+pre{ white-space:pre-wrap; font-size:9.5pt; }
+.code .bar{ display:none; }
+.alert, .code{ break-inside:avoid; }
+}
+</style>
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      tags: 'ams'
+    }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+
+<header>
+<h1>ROS 2 Jazzy, AMR 노드 설계와 rclpy 실전</h1>
+<p>거북이로 시작해 내 파이썬 패키지까지</p>
+<p>Prof. See Jo Kim (김시조)</p>
+</header>
+
+<nav>
+<a href="https://seejokim.org/">Home</a>
+<a href="https://seejokim.org/robotics/">Robotics</a>
+<a href="https://github.com/seejokim1">GitHub</a>
+<a href="https://scholar.google.com/citations?user=F7zQCZsAAAAJ">Research</a>
+<a href="https://www.youtube.com/@SeeJo-Kim">YouTube</a>
+</nav>
+
+<main>
+
+<div class="alert" role="note">
+<h2>새 터미널을 열 때마다 먼저 두 줄을 실행하세요</h2>
+<p>이 강의에서 만나는 오류 여섯 가지 가운데 두 가지(①, ③)는 이것을 빠뜨려서 생깁니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/install/setup.bash</code></pre></div>
+<p>둘째 줄은 <a href="#s4">4절</a>에서 한 번 빌드한 다음부터 됩니다. ROS 2가 아직 없다면 <a href="ros2-install.html">ROS 2 설치 강의</a>부터 시작하세요.</p>
+</div>
+
+<div class="video">
+<iframe src="https://www.youtube.com/embed/R61dNPJ1-Cs" title="강의 영상: ROS 2 Jazzy, AMR 노드 설계와 rclpy 실전" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<p>영상 주소: <a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs" target="_blank" rel="noopener">https://www.youtube.com/watch?v=R61dNPJ1-Cs</a> (공개일 2026-11-27, 7분 37초)</p>
+</div>
+
+<p class="key">노드는 Node를 물려받은 클래스입니다</p>
+
+<p>ROS 2를 설치하고 첫 노드를 만들려는 학생을 위한 강의입니다. AMR은 스스로 다니는 이동 로봇(Autonomous Mobile Robot)입니다.</p>
+<p>실습 저장소: <a href="https://github.com/seejokim1/ROS2_Begin_Node" target="_blank" rel="noopener">ROS2_Begin_Node</a> (패키지 이름 <code>jazzy_py_pubsub</code>), <a href="https://github.com/seejokim1/ROS2_Begin_Node/blob/main/ros2_node.md" target="_blank" rel="noopener">자세한 설명서</a><br>먼저 볼 강의: <a href="ros1-vs-ros2.html">ROS 1 vs ROS 2, 아키텍처의 도약</a><br>다음 강의(영상): <a href="https://www.youtube.com/watch?v=lVZIvJRQKiA" target="_blank" rel="noopener">ROS 2 파라미터, 아직도 ROS 1처럼 쓰고 계신가요?</a><br>전체 목록: <a href="./">로봇 강의 모음</a><br>바로 가기: <a href="#app">연습 앱</a>, <a href="#more">보충</a></p>
+
+<section>
+<h2>영상 목차</h2>
+<p>시간을 누르면 유튜브가 새 탭에서 그 장면부터 열립니다.</p>
+<ul class="toc">
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=0s" target="_blank" rel="noopener"><span class="t">0:00</span><span>오늘의 다섯 단계</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=25s" target="_blank" rel="noopener"><span class="t">0:25</span><span>① 개발 환경: 왜 Ubuntu 24.04를 직접 설치하나</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=78s" target="_blank" rel="noopener"><span class="t">1:18</span><span>ROS 2 Jazzy 설치 5단계</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=110s" target="_blank" rel="noopener"><span class="t">1:50</span><span>② 아키텍처: roscore에서 DDS로</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=142s" target="_blank" rel="noopener"><span class="t">2:22</span><span>ROS 1에서 무엇이 바뀌었나</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=158s" target="_blank" rel="noopener"><span class="t">2:38</span><span>QoS: 센서, 속도 명령, 지도</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=184s" target="_blank" rel="noopener"><span class="t">3:04</span><span>QoS가 맞지 않을 때 찾는 법</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=200s" target="_blank" rel="noopener"><span class="t">3:20</span><span>③ 터틀심: Twist 보내고 받기</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=226s" target="_blank" rel="noopener"><span class="t">3:46</span><span>그래프 검사 명령</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=244s" target="_blank" rel="noopener"><span class="t">4:04</span><span>두 번째 거북이와 remap</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=254s" target="_blank" rel="noopener"><span class="t">4:14</span><span>④ 파이썬 패키지: 언더레이와 오버레이</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=272s" target="_blank" rel="noopener"><span class="t">4:32</span><span>패키지 만들기</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=284s" target="_blank" rel="noopener"><span class="t">4:44</span><span>teleop_publisher 코드 해설</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=306s" target="_blank" rel="noopener"><span class="t">5:06</span><span>파라미터와 QoSProfile</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=325s" target="_blank" rel="noopener"><span class="t">5:25</span><span>구독 객체를 보관하는 까닭</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=333s" target="_blank" rel="noopener"><span class="t">5:33</span><span>setup.py, package.xml, setup.cfg</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=353s" target="_blank" rel="noopener"><span class="t">5:53</span><span>빌드와 launch</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=372s" target="_blank" rel="noopener"><span class="t">6:12</span><span>⑤ 자주 만나는 오류 6가지</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs&amp;t=426s" target="_blank" rel="noopener"><span class="t">7:06</span><span>정리</span></a></li>
+</ul>
+</section>
+
+<section>
+<h2>1&ensp;무엇을 만드나</h2>
+<p>세 개의 작은 노드로 된 패키지 <code>jazzy_py_pubsub</code>를 내려받아 빌드하고, 고쳐 보고, 같은 모양으로 내 패키지를 만듭니다.</p>
+<div class="tbl names"><table>
+<thead><tr><th scope="col">실행 이름</th><th scope="col">노드</th><th scope="col">하는 일</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>teleop_publisher</code></th><td><code>/teleop_publisher</code></td><td>거북이에게 속도 명령을 보낸다</td></tr>
+<tr><th scope="row"><code>publisher</code></th><td><code>/text_publisher</code></td><td>글자를 보낸다. 주기를 바꿀 수 있다</td></tr>
+<tr><th scope="row"><code>subscriber</code></th><td><code>/text_subscriber</code></td><td>글자를 받는다</td></tr>
+</tbody></table></div>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 154" role="img" aria-label="teleop_publisher가 /turtle1/cmd_vel로 Twist를 turtlesim에 보내고, publisher가 /chatter로 String을 subscriber에 보내는 그림.">
+<defs><marker id="arrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="4" y="12" width="178" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="93.0" y="42.0">teleop_publisher</text><rect x="362" y="12" width="114" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="419.0" y="42.0">turtlesim</text><line x1="186" y1="35" x2="358" y2="35" stroke="#555" stroke-width="3" marker-end="url(#arrow1)"/><text x="271" y="19">/turtle1/cmd_vel</text><text x="271" y="62">(Twist)</text><rect x="4" y="92" width="178" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="93.0" y="122.0">publisher</text><rect x="362" y="92" width="114" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="419.0" y="122.0">subscriber</text><line x1="186" y1="115" x2="358" y2="115" stroke="#555" stroke-width="3" marker-end="url(#arrow1)"/><text x="271" y="99">/chatter</text><text x="271" y="142">(String)</text>
+</svg>
+<figcaption>그림 1. 세 노드와 토픽. 화살표 위는 토픽 이름, 아래는 메시지의 형식입니다.</figcaption>
+</figure>
+</section>
+
+<section id="s2">
+<h2>2&ensp;개발 환경</h2>
+<p>영상은 가상머신 대신 Ubuntu를 PC에 직접 설치하라고 권합니다. 실제 로봇을 만들 때의 이야기입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th scope="col">하려는 일</th><th scope="col">알맞은 환경</th></tr></thead>
+<tbody>
+<tr><th scope="row">이 강의처럼 배우고 시뮬레이션하기</th><td>가상머신으로 충분하다(<a href="virtual-machine.html">가상머신 강의</a>)</td></tr>
+<tr><th scope="row">라이다, 카메라, 모터를 PC에 직접 연결하기</th><td>Ubuntu를 직접 설치한다</td></tr>
+<tr><th scope="row">로봇에 싣기</th><td>젯슨이나 라즈베리파이 같은 작은 컴퓨터. 개발 PC와 버전을 맞춘다</td></tr>
+</tbody></table></div>
+<p>새로 시작하면 Ubuntu 24.04 + Jazzy(2029년 5월까지), 이미 있는 로봇을 관리하면 22.04 + Humble(2027년 5월까지)을 씁니다.</p>
+</section>
+
+<section>
+<h2>3&ensp;거북이로 감 잡기</h2>
+<p>터틀심은 이동 로봇 주행 제어의 축소판입니다. 속도 명령의 형식도 실제 로봇과 같은 <code>Twist</code>입니다.</p>
+<ul>
+<li><code>linear.x</code>: 앞으로 가는 속도 (m/s)</li>
+<li><code>angular.z</code>: 도는 속도 (rad/s), 왼쪽이 +</li>
+</ul>
+<p>첫째 터미널:</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+ros2 run turtlesim turtlesim_node</code></pre></div>
+<p>둘째 터미널:</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+ros2 run turtlesim turtle_teleop_key</code></pre></div>
+<p>셋째 터미널에서 속을 들여다봅니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+ros2 node list
+ros2 topic list -t
+ros2 topic echo /turtle1/cmd_vel --once
+ros2 topic hz /turtle1/cmd_vel</code></pre></div>
+<p><code>echo</code>와 <code>hz</code>는 메시지가 와야 나옵니다. 둘째 터미널에서 화살표 키를 누르면서 봅니다.</p>
+</section>
+
+<section id="s4">
+<h2>4&ensp;저장소를 내려받아 빌드하기</h2>
+<p>준비물은 한 번만 설치합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt update
+sudo apt install -y ros-dev-tools git</code></pre></div>
+<p>내려받고 빌드합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws/src
+git clone https://github.com/seejokim1/ROS2_Begin_Node.git
+cd ~/ros2_ws
+source /opt/ros/jazzy/setup.bash
+rosdep install --from-paths src --ignore-src -y
+colcon build --packages-select jazzy_py_pubsub --symlink-install</code></pre></div>
+<p><code>Summary: 1 package finished</code>가 나오면 성공입니다. <code>rosdep</code>에서 초기화하라는 오류가 나면 한 번만 <code>sudo rosdep init</code>과 <code>rosdep update</code>를 실행합니다.</p>
+<p><strong>새 터미널을 열고</strong> 확인합니다. 빌드한 터미널과 실행하는 터미널을 나누라고 공식 문서가 권합니다(<a href="#n4">보충&nbsp;N4</a>).</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/install/setup.bash
+ros2 pkg executables jazzy_py_pubsub</code></pre></div>
+<p><code>publisher</code>, <code>subscriber</code>, <code>teleop_publisher</code> 세 줄이 나와야 합니다.</p>
+</section>
+
+<section>
+<h2>5&ensp;실행해 보기</h2>
+<p><strong>거북이 몰기.</strong> 터미널마다 맨 앞 알림 상자의 두 줄을 먼저 실행합니다.</p>
+<p>첫째 터미널:</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 run turtlesim turtlesim_node</code></pre></div>
+<p>둘째 터미널:</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 run jazzy_py_pubsub teleop_publisher</code></pre></div>
+<p>거북이가 반지름 2 m의 원을 돕니다.</p>
+<div class="eq">\[\text{도는 원의 반지름}=\frac{\text{앞으로 가는 속도}}{\text{도는 속도}}=\frac{2.0}{1.0}=2\ \text{m}\]</div>
+<p><strong>주기 바꾸기.</strong> 코드를 고치지 않고 1초마다 보내던 것을 0.2초로 바꿉니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 run jazzy_py_pubsub publisher --ros-args -p publish_period:=0.2</code></pre></div>
+<p><strong>한꺼번에 켜기.</strong></p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 launch jazzy_py_pubsub pubsub.launch.py</code></pre></div>
+</section>
+
+<section>
+<h2>6&ensp;코드 읽기</h2>
+<p><code>teleop_publisher.py</code>의 뼈대입니다. 전체 코드는 실습 저장소에 있습니다.</p>
+<div class="code"><div class="bar"><span>teleop_publisher.py (뼈대)</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
+
+
+class TeleopPublisher(Node):
+
+    def __init__(self):
+        super().__init__('teleop_publisher')
+        self.publisher_ = self.create_publisher(Twist, 'turtle1/cmd_vel', 10)
+        self.timer = self.create_timer(0.5, self.timer_callback)
+
+    def timer_callback(self):
+        msg = Twist()
+        msg.linear.x = 2.0
+        msg.angular.z = 1.0
+        self.publisher_.publish(msg)</code></pre></div>
+<p class="swipe">표를 옆으로 밀면 나머지가 보입니다.</p>
+<div class="tbl roomy" tabindex="0"><table>
+<thead><tr><th scope="col">줄</th><th scope="col">뜻</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>class TeleopPublisher(Node)</code></th><td>ROS 2가 준 Node를 물려받아 내 노드를 만든다</td></tr>
+<tr><th scope="row"><code>super().__init__('teleop_publisher')</code></th><td>노드의 이름을 정한다</td></tr>
+<tr><th scope="row"><code>create_publisher(Twist, 'turtle1/cmd_vel', 10)</code></th><td>형식, 토픽 이름, 대기열 크기</td></tr>
+<tr><th scope="row"><code>create_timer(0.5, ...)</code></th><td>0.5초마다 함수를 부른다</td></tr>
+<tr><th scope="row"><code>publish(msg)</code></th><td>보낸다</td></tr>
+</tbody></table></div>
+<p>받는 쪽에서는 <code>create_subscription</code>의 결과를 <strong>꼭 <code>self.</code>에 담습니다.</strong> 담지 않으면 파이썬이 쓰지 않는 물건으로 여겨 치워 버리고, 구독이 조용히 끊깁니다. 타이머와 publisher도 마찬가지입니다.</p>
+</section>
+
+<section>
+<h2>7&ensp;패키지의 세 파일</h2>
+<div class="tbl names"><table>
+<thead><tr><th scope="col">파일</th><th scope="col">하는 일</th><th scope="col">빠뜨리면</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>package.xml</code></th><td>필요한 다른 패키지를 적는다</td><td>다른 PC에서 빌드나 실행이 안 된다</td></tr>
+<tr><th scope="row"><code>setup.py</code></th><td>실행 이름을 등록하고 launch 파일을 설치한다</td><td><code>No executable found</code></td></tr>
+<tr><th scope="row"><code>setup.cfg</code></th><td>실행 파일이 놓일 곳을 정한다</td><td><code>No executable found</code></td></tr>
+</tbody></table></div>
+<p><code>setup.py</code>의 등록 줄은 이렇게 읽습니다.</p>
+<div class="code"><div class="bar"><span>setup.py (한 줄)</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>'teleop_publisher = jazzy_py_pubsub.teleop_publisher:main',</code></pre></div>
+<p><code>실행 이름 = 패키지.파일:함수</code>. 왼쪽은 <code>ros2 run</code>에 치는 이름이고, 오른쪽은 파이썬 파일(<code>.py</code>를 뺀 이름)과 그 안의 함수입니다.</p>
+<p>내 패키지를 새로 만들 때는 <a href="#app">앱</a>의 "코드 만들기"에 이름을 넣으면 네 단계의 명령과 코드가 모두 나옵니다.</p>
+</section>
+
+<section>
+<h2>8&ensp;자주 만나는 오류 6가지</h2>
+<p class="swipe">표를 옆으로 밀면 나머지가 보입니다.</p>
+<div class="tbl roomy" tabindex="0"><table>
+<thead><tr><th scope="col"></th><th scope="col">나온 글</th><th scope="col">까닭</th><th scope="col">할 일</th></tr></thead>
+<tbody>
+<tr><th scope="row">①</th><td><code>ros2: command not found</code></td><td>언더레이를 소싱하지 않았다</td><td><code>source /opt/ros/jazzy/setup.bash</code></td></tr>
+<tr><th scope="row">②</th><td><code>No module named 'rclpy'</code></td><td>conda가 켜져 있다</td><td><code>conda deactivate</code></td></tr>
+<tr><th scope="row">③</th><td><code>Package '...' not found</code></td><td>오버레이를 소싱하지 않았다</td><td><code>source ~/ros2_ws/install/setup.bash</code></td></tr>
+<tr><th scope="row">④</th><td><code>No executable found</code></td><td><code>setup.py</code> 등록이 빠졌거나 틀렸다</td><td>고치고 <strong>다시 빌드</strong></td></tr>
+<tr><th scope="row">⑤</th><td>고친 코드가 안 나온다</td><td>복사본이 실행된다</td><td><code>--symlink-install</code>로 다시 빌드</td></tr>
+<tr><th scope="row">⑥</th><td>토픽은 보이는데 메시지가 없다</td><td>QoS나 도메인 번호가 다르다</td><td><code>ros2 topic info /토픽 -v</code>, <code>echo $ROS_DOMAIN_ID</code></td></tr>
+</tbody></table></div>
+<p>①~⑤는 <a href="#app">앱</a>의 "빌드와 오류"에서 직접 만나 볼 수 있습니다. ⑥은 ROS 2 설치 강의의 <a href="ros2-install.html#r5">보충&nbsp;R5</a>와 <a href="ros2-install.html#r6">R6</a>에 있습니다.</p>
+</section>
+
+<section id="app">
+<h2>직접 해 보기: rclpy 노드 연습실</h2>
+<p><strong>보충:</strong> 이 앱은 영상에 없는 내용입니다. 진짜 ROS 2가 아니라 원리를 단순하게 만든 모형입니다. 다만 "코드 만들기"가 내놓는 코드는 실제로 쓸 수 있는 코드입니다.</p>
+
+<h3>이렇게 해 보세요</h3>
+<ol>
+<li>"거북이 몰기"에서 "영상의 값"을 보고 반지름을 손으로 계산해 봅니다. <code>angular.z</code>를 0.5로 바꾸면 반지름은 얼마가 될까요?</li>
+<li>"2초마다 보내기"를 누릅니다. 거북이는 왜 가다 서다 할까요(<a href="#n1">보충&nbsp;N1</a>)?</li>
+<li>"진짜 나선"을 누르고 시간을 20초로 늘립니다. 원과 나선은 무엇이 다른가요(<a href="#n2">보충&nbsp;N2</a>)?</li>
+<li>"빌드와 오류"에서 아무 준비 없이 <code>ros2 run</code>을 누르고, 나온 글을 읽으며 하나씩 고칩니다. 다섯 가지 오류를 모두 만나 봅니다.</li>
+<li>"코드 만들기"에서 패키지와 노드의 이름을 내 것으로 바꾸고, 나온 네 단계를 그대로 따라 합니다.</li>
+<li>"콜백과 시간"에서 영상 처리 시간을 늘립니다. 제어가 언제부터 늦어지나요? 스레드 둘로 바꾸면 어떻게 되나요(<a href="#n3">보충&nbsp;N3</a>)?</li>
+</ol>
+<div id="rclpy-lab"></div>
+<script src="rclpy-lab.js"></script>
+</section>
+
+<section>
+<h2>9&ensp;핵심</h2>
+<ul>
+<li>노드는 Node를 물려받은 클래스입니다. 타이머와 콜백으로 일합니다.</li>
+<li>이름은 파일, <code>setup.py</code>, <code>ros2 run</code> 세 곳에서 맞아야 합니다.</li>
+<li>새 터미널에서는 언더레이, 오버레이 순서로 소싱합니다.</li>
+</ul>
+</section>
+
+<section id="more">
+<h2>보충: 영상에 없는 중요한 내용</h2>
+<p>영상에는 없지만 알아 두면 좋은 내용을 모았습니다. 필요한 항목부터 읽어도 됩니다.</p>
+<ul>
+<li><a href="#n1">N1. 명령이 끊기면 서는 로봇</a></li>
+<li><a href="#n2">N2. 원과 나선</a></li>
+<li><a href="#n3">N3. 콜백은 줄을 서서 기다린다</a></li>
+<li><a href="#n4">N4. 언더레이와 오버레이</a></li>
+<li><a href="#n5">N5. --symlink-install이 해 주지 않는 것</a></li>
+<li><a href="#n6">N6. 깔끔하게 끝내기</a></li>
+<li><a href="#n7">N7. 실제 로봇으로 가려면</a></li>
+</ul>
+
+<h3 id="n1">N1. (보충) 명령이 끊기면 서는 로봇</h3>
+<p>터틀심의 거북이는 마지막 명령을 받고 <strong>1초가 지나면 스스로 섭니다.</strong> 그래서 0.5초마다 같은 명령을 되풀이해 보냅니다. 2초마다 보내면 1초 가고 1초 섭니다.</p>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 264" role="img" aria-label="0.5초마다 명령을 보내면 거북이가 계속 가고, 2초마다 보내면 1초 가고 1초 서기를 되풀이하는 시간 그림.">
+<defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text class="big left" x="20" y="24">0.5초마다 보낼 때</text><rect x="20.0" y="68" width="440.0" height="38" fill="#1865F2" stroke="white" stroke-width="1.5"/><text class="big" x="240.0" y="95" style="fill:white">계속 간다</text><line x1="20.0" y1="36" x2="20.0" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="56.7" y1="36" x2="56.7" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="93.3" y1="36" x2="93.3" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="130.0" y1="36" x2="130.0" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="166.7" y1="36" x2="166.7" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="203.3" y1="36" x2="203.3" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="240.0" y1="36" x2="240.0" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="276.7" y1="36" x2="276.7" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="313.3" y1="36" x2="313.3" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="350.0" y1="36" x2="350.0" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="386.7" y1="36" x2="386.7" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="423.3" y1="36" x2="423.3" y2="66" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><text class="big left" x="20" y="142">2초마다 보낼 때</text><rect x="20.0" y="186" width="73.3" height="38" fill="#1865F2" stroke="white" stroke-width="1.5"/><text class="big" x="56.7" y="213" style="fill:white">간다</text><rect x="93.3" y="186" width="73.3" height="38" fill="#e2e8f0" stroke="white" stroke-width="1.5"/><text class="big" x="130.0" y="213" style="fill:#555">선다</text><rect x="166.7" y="186" width="73.3" height="38" fill="#1865F2" stroke="white" stroke-width="1.5"/><text class="big" x="203.3" y="213" style="fill:white">간다</text><rect x="240.0" y="186" width="73.3" height="38" fill="#e2e8f0" stroke="white" stroke-width="1.5"/><text class="big" x="276.7" y="213" style="fill:#555">선다</text><rect x="313.3" y="186" width="73.3" height="38" fill="#1865F2" stroke="white" stroke-width="1.5"/><text class="big" x="350.0" y="213" style="fill:white">간다</text><rect x="386.7" y="186" width="73.3" height="38" fill="#e2e8f0" stroke="white" stroke-width="1.5"/><text class="big" x="423.3" y="213" style="fill:#555">선다</text><line x1="20.0" y1="154" x2="20.0" y2="184" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="166.7" y1="154" x2="166.7" y2="184" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><line x1="313.3" y1="154" x2="313.3" y2="184" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow2)"/><text x="32.0" y="252">0초</text><text x="166.7" y="252">2초</text><text x="313.3" y="252">4초</text><text x="448.0" y="252">6초</text>
+</svg>
+<figcaption>그림 2. 주황 화살표가 명령입니다. 명령을 받고 1초가 지나면 거북이는 섭니다.</figcaption>
+</figure>
+<p>실제 로봇에도 꼭 있어야 하는 안전 장치입니다. 무선이 끊기거나 프로그램이 죽었을 때 로봇이 마지막 명령대로 계속 달리면 사고가 납니다. 아래 노드는 0.5초 동안 명령이 없으면 정지 명령을 보냅니다. 이 노드를 쓸 때는 명령을 0.5초보다 자주 보내야 합니다.</p>
+<div class="code"><div class="bar"><span>safe_stop 노드 (파이썬)</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>import rclpy
+from geometry_msgs.msg import Twist
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+
+class SafeStop(Node):
+    def __init__(self):
+        super().__init__('safe_stop')
+        self.command = Twist()
+        self.last = self.get_clock().now()
+        self.subscription = self.create_subscription(
+            Twist, 'cmd_vel_raw', self.on_command, 1)
+        self.publisher = self.create_publisher(Twist, 'cmd_vel', 1)
+        self.timer = self.create_timer(0.05, self.on_timer)
+
+    def on_command(self, message):
+        self.command = message
+        self.last = self.get_clock().now()
+
+    def on_timer(self):
+        age = (self.get_clock().now() - self.last).nanoseconds / 1e9
+        self.publisher.publish(self.command if age &lt; 0.5 else Twist())
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = SafeStop()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()</code></pre></div>
+<p>이것은 배우기 위한 예입니다. 이 노드 자체가 죽으면 소용이 없으므로, 실제 로봇은 모터 제어 보드에도 같은 장치를 두고 손으로 누르는 비상 정지 단추를 따로 둡니다.</p>
+
+<h3 id="n2">N2. (보충) 원과 나선</h3>
+<p>영상은 거북이가 나선을 그린다고 했습니다. 속도가 \(v=2.0\) m/s, \(\omega=1.0\) rad/s로 늘 같으면 반지름도 \(v/\omega=2\) m로 늘 같아 <strong>원</strong>이 됩니다. 나선이 되려면 반지름이 계속 커져야 하므로 \(v\)를 조금씩 늘립니다.</p>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 284" role="img" aria-label="왼쪽은 반지름 2 m의 원, 오른쪽은 점점 커지는 나선.">
+<defs><marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text class="big" x="105" y="24">원</text><text class="big" x="350" y="24">나선</text><circle cx="105" cy="146" r="72" fill="none" stroke="#1865F2" stroke-width="3"/><circle cx="105" cy="146" r="4" fill="#555"/><line x1="105" y1="146" x2="174" y2="146" stroke="#555" stroke-width="2"/><text x="140" y="136">2 m</text><text x="105" y="272">v가 늘 같다</text><polyline points="350.3,160.0 352.0,159.8 353.7,159.4 355.3,158.7 356.8,157.8 358.1,156.7 359.4,155.2 360.6,153.5 361.5,151.7 362.2,149.7 362.5,147.7 362.6,145.4 362.3,143.0 361.6,140.6 360.7,138.4 359.4,136.3 357.7,134.4 355.7,132.5 353.4,131.0 350.9,129.8 348.2,129.0 345.4,128.6 342.3,128.5 339.2,129.0 336.2,129.8 333.4,131.1 330.7,132.8 328.1,135.0 325.9,137.6 324.0,140.5 322.6,143.7 321.6,147.0 321.1,150.7 321.1,154.5 321.6,158.2 322.7,161.9 324.3,165.3 326.5,168.7 329.3,171.8 332.5,174.5 336.0,176.7 339.8,178.3 343.9,179.5 348.4,180.1 352.9,180.0 357.3,179.3 361.6,177.9 365.7,175.9 369.7,173.2 373.3,170.0 376.3,166.3 378.8,162.1 380.7,157.7 382.1,152.7 382.6,147.5 382.5,142.3 381.6,137.2 380.0,132.3 377.5,127.4 374.4,122.9 370.6,118.9 366.3,115.4 361.6,112.6 356.2,110.4 350.5,109.0 344.7,108.4 338.8,108.6 333.1,109.7 327.4,111.7 321.9,114.5 316.8,118.1 312.3,122.4 308.5,127.3 305.4,132.8 303.0,138.9 301.5,145.3 300.9,151.8 301.3,158.4 302.6,164.8 304.9,171.3 308.1,177.4 312.2,183.0 317.1,187.9 322.6,192.1 328.9,195.6 335.6,198.1 342.7,199.7 349.9,200.2 357.2,199.7 364.4,198.1 371.5,195.5 378.2,191.8 384.3,187.3 389.6,181.9 394.2,175.7 398.0,168.7 400.7,161.2 402.3,153.4 402.8,145.5 402.1,137.5 400.3,129.5 397.3,121.7 393.2,114.5 388.1,108.0 382.1,102.2 375.1,97.2 367.5,93.2 359.3,90.3 350.9,88.7 342.2,88.3 333.4,89.1 324.7,91.3 316.4,94.6 308.6,99.2 301.6,104.7 295.3,111.4 290.0,119.1 285.8,127.4 282.8,136.2 281.2,145.4 280.8,154.8 281.9,164.4 284.3,173.8 288.1,182.7 293.0,191.0 299.2,198.5 306.6,205.3 314.9,210.9 323.9,215.3 333.4,218.4 343.3,220.0 353.6,220.2 363.9,219.0 373.9,216.2 383.3,212.1 392.2,206.7 400.3,199.8 407.4,191.9 413.3,182.9 417.9,173.2 421.0,163.0 422.6,152.2 422.7,141.2 421.2,130.3 418.2,119.6 413.6,109.6 407.6,100.1 400.2,91.5 391.6,84.0 382.0,77.9 371.6,73.2 360.7,70.0 349.1,68.4 337.3,68.4 325.7,70.2 314.5,73.5 303.8,78.5 293.8,85.1 284.7,93.1 276.9,102.4 270.5,112.6 265.7,123.7 262.4,135.5 260.8,147.9 261.0,160.3 263.0,172.6 266.8,184.4 272.3,195.8 279.4,206.4 288.0,215.8 297.9,223.9 308.8,230.6 320.6,235.6 333.3,238.9 346.4,240.4 359.5,240.0 372.4,237.7 384.9,233.5 396.9,227.5 408.0,219.8 417.8,210.7 426.2,200.1 433.1,188.5 438.3,175.8 441.6,162.4 443.0,148.6 442.3,134.9 439.8,121.3 435.2,108.0 428.7,95.4 420.4,83.9 410.6,73.7 399.5,65.0 387.1,57.9 373.6,52.6 359.5,49.3 345.0,48.1 330.5,48.9 316.3,51.8 302.3,56.8 289.2,63.8 277.2,72.6 266.7,83.0 257.7,94.9 250.3,108.2 245.0,122.4 241.7,137.2 240.6,152.4 241.6,167.5" fill="none" stroke="#c2410c" stroke-width="3"/><circle cx="350" cy="160" r="4" fill="#555"/><text x="350" y="272">v가 조금씩 커진다</text>
+</svg>
+<figcaption>그림 3. v가 늘 같으면 원, v가 커지면 나선이 됩니다.</figcaption>
+</figure>
+<p><code>timer_callback</code>에서 두 줄을 이렇게 바꾸면 됩니다. 저장소의 <code>teleop_publisher.py</code>에는 보낼 때마다 1씩 커지는 <code>self.i</code>가 이미 있습니다.</p>
+<div class="code"><div class="bar"><span>timer_callback 안의 두 줄</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>msg.linear.x = 0.5 + 0.1 * self.i
+msg.angular.z = 1.5</code></pre></div>
+<p>한 바퀴를 도는 시간은 \(2\pi/\omega\)이므로 원일 때는 다음과 같습니다.</p>
+<div class="eq">\[\frac{2\pi}{\omega}=\frac{2\pi}{1.0}=6.28\ \text{초}\]</div>
+
+<h3 id="n3">N3. (보충) 콜백은 줄을 서서 기다린다</h3>
+<p><code>rclpy.spin(node)</code>는 일꾼이 한 명입니다. 콜백 하나가 끝나야 다음 콜백을 합니다. 영상 한 장을 처리하는 데 60 ms가 걸리면 그동안 20 ms마다 해야 할 제어가 밀립니다. 제어와 제어 사이가 이만큼 벌어집니다.</p>
+<div class="eq">\[\text{영상}\ 60\ \text{ms}+\text{제어}\ 2\ \text{ms}=62\ \text{ms}\]</div>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 262" role="img" aria-label="일꾼이 한 명이면 영상 60 ms를 처리하는 동안 제어가 기다려 사이가 62 ms가 되고, 두 명이면 20 ms마다 제어하는 그림.">
+<defs><marker id="arrow4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text class="big left" x="20" y="22">일꾼 한 명</text><rect x="28.8" y="34" width="264.0" height="36" fill="#f3b58d"/><text x="160.8" y="59">영상 60 ms</text><rect x="20.0" y="34" width="8.8" height="36" fill="#1865F2"/><rect x="292.8" y="34" width="8.8" height="36" fill="#1865F2"/><rect x="372.0" y="34" width="8.8" height="36" fill="#1865F2"/><path d="M20.0 80V96M292.8 80V96M20.0 88H292.8" stroke="#c2410c" stroke-width="2" fill="none"/><text class="big" x="156.4" y="118" style="fill:#c2410c">제어 사이 62 ms</text><text class="big left" x="20" y="160">일꾼 두 명</text><rect x="20.0" y="172" width="8.8" height="36" fill="#1865F2"/><rect x="108.0" y="172" width="8.8" height="36" fill="#1865F2"/><rect x="196.0" y="172" width="8.8" height="36" fill="#1865F2"/><rect x="284.0" y="172" width="8.8" height="36" fill="#1865F2"/><rect x="372.0" y="172" width="8.8" height="36" fill="#1865F2"/><rect x="20.0" y="214" width="264.0" height="36" fill="#f3b58d"/><text x="152.0" y="239">영상 60 ms</text><text class="left" x="301.6" y="239">제어 사이 20 ms</text>
+</svg>
+<figcaption>그림 4. 파란 막대가 제어, 주황 막대가 영상 처리입니다. 두 콜백을 서로 다른 그룹에 넣었을 때의 모습입니다.</figcaption>
+</figure>
+<p>지킬 것은 셋입니다.</p>
+<ul>
+<li>콜백은 짧게 끝냅니다. <strong>콜백 안에서 <code>time.sleep()</code>을 쓰지 않습니다.</strong> 노드 전체가 잠듭니다.</li>
+<li>오래 걸리는 일은 다른 노드로 나눕니다. 가장 쉽고 확실한 방법입니다.</li>
+<li>한 노드에서 해야 한다면 일꾼을 늘리고 콜백을 다른 그룹에 넣습니다.</li>
+</ul>
+<div class="code"><div class="bar"><span>콜백 그룹 (일부)</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
+from rclpy.executors import MultiThreadedExecutor
+
+# __init__ 안에서: 두 콜백을 서로 다른 그룹에 넣는다
+self.control_group = MutuallyExclusiveCallbackGroup()
+self.image_group = MutuallyExclusiveCallbackGroup()
+self.timer = self.create_timer(
+    0.02, self.on_control, callback_group=self.control_group)
+self.subscription = self.create_subscription(
+    Image, 'image', self.on_image, 1, callback_group=self.image_group)
+
+# main 안에서: rclpy.spin(node) 대신
+executor = MultiThreadedExecutor(num_threads=2)
+executor.add_node(node)
+executor.spin()</code></pre></div>
+<p>그룹을 나누지 않으면 일꾼을 늘려도 차례로만 합니다. 파이썬은 계산을 하는 동안 한 번에 한 스레드만 움직이므로(GIL), 순수한 파이썬으로 오래 계산하는 일은 스레드보다 <strong>노드(프로세스)를 나누는 쪽</strong>이 낫습니다.</p>
+
+<h3 id="n4">N4. (보충) 언더레이와 오버레이</h3>
+<ul>
+<li><strong>언더레이:</strong> <code>/opt/ros/jazzy</code>. 설치한 ROS 2입니다. 고치지 않습니다.</li>
+<li><strong>오버레이:</strong> <code>~/ros2_ws</code>. 내가 만든 것입니다. 같은 이름의 패키지가 있으면 오버레이가 이깁니다.</li>
+</ul>
+<p>두 줄을 모두 쓰라고 했지만, <code>~/ros2_ws/install/setup.bash</code>는 빌드할 때 쓴 언더레이까지 함께 불러옵니다. 그래서 둘째 줄만으로도 됩니다. 내 것만 더하는 파일은 <code>local_setup.bash</code>입니다.</p>
+<p>자주 하는 실수는 빌드한 터미널에서 오버레이까지 소싱한 채로 다시 빌드하는 것입니다. 헷갈릴 수 있으니 <strong>빌드하는 터미널과 실행하는 터미널을 나누는 것</strong>이 좋습니다. 공식 문서도 새 터미널에서 소싱하라고 권합니다.</p>
+
+<h3 id="n5">N5. (보충) --symlink-install이 해 주지 않는 것</h3>
+<p>이 옵션은 복사하는 대신 원본을 가리키게 합니다. 그래서 이미 있는 <code>.py</code> 파일을 고치면 바로 반영됩니다. 하지만 아래는 <strong>다시 빌드해야 합니다.</strong></p>
+<ul>
+<li><code>setup.py</code>에 새 실행 이름을 등록했을 때</li>
+<li><code>package.xml</code>이나 <code>setup.cfg</code>를 고쳤을 때</li>
+<li>launch 파일이나 설정 파일을 <strong>새로 만들었을 때</strong></li>
+<li>C++ 코드를 고쳤을 때</li>
+</ul>
+<p>이미 켜져 있는 노드는 껐다 다시 켜야 새 코드로 돕니다. 그래도 이상하면 그 패키지의 결과물만 지우고 다시 빌드합니다. 지우는 곳이 <code>~/ros2_ws</code>인지 꼭 확인합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>cd ~/ros2_ws
+rm -rf build/jazzy_py_pubsub install/jazzy_py_pubsub
+colcon build --packages-select jazzy_py_pubsub --symlink-install</code></pre></div>
+
+<h3 id="n6">N6. (보충) 깔끔하게 끝내기</h3>
+<p><code>Ctrl + C</code>를 눌렀을 때 긴 오류가 나오면 끝내는 부분을 고칩니다. Jazzy에서는 <code>Ctrl + C</code>가 이미 rclpy를 닫기 때문에 <code>rclpy.shutdown()</code>을 또 부르면 오류가 납니다. 실습 저장소처럼 <code>rclpy.try_shutdown()</code>을 씁니다.</p>
+<p>launch로 켠 노드는 다른 신호로 끝나기도 합니다. 그때 나오는 <code>ExternalShutdownException</code>까지 함께 받으면 더 깔끔합니다. 공식 예제도 이렇게 합니다.</p>
+<div class="code"><div class="bar"><span>끝내는 부분 (일부)</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>from rclpy.executors import ExternalShutdownException
+
+try:
+    rclpy.spin(node)
+except (KeyboardInterrupt, ExternalShutdownException):
+    pass
+finally:
+    node.destroy_node()
+    rclpy.try_shutdown()</code></pre></div>
+
+<h3 id="n7">N7. (보충) 실제 로봇으로 가려면</h3>
+<p>거북이와 실제 이동 로봇은 같은 토픽 모양을 씁니다.</p>
+<div class="tbl"><table>
+<thead><tr><th scope="col"></th><th scope="col">터틀심</th><th scope="col">실제 이동 로봇</th></tr></thead>
+<tbody>
+<tr><th scope="row">속도 명령</th><td><code>/turtle1/cmd_vel</code></td><td><code>/cmd_vel</code></td></tr>
+<tr><th scope="row">위치</th><td><code>/turtle1/pose</code></td><td><code>/odom</code>, <code>/tf</code></td></tr>
+<tr><th scope="row">센서</th><td>없음</td><td><code>/scan</code> (라이다)</td></tr>
+<tr><th scope="row">지도</th><td>없음</td><td><code>/map</code></td></tr>
+</tbody></table></div>
+<p>그래서 배운 노드는 토픽 이름만 바꾸면 가제보의 로봇에도 쓸 수 있습니다. 코드를 고치지 않고 실행할 때 바꿉니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 run jazzy_py_pubsub teleop_publisher --ros-args -r turtle1/cmd_vel:=cmd_vel</code></pre></div>
+<p><strong>실제 로봇에 처음 연결할 때는 바퀴를 바닥에서 띄우고, 속도를 0.1 m/s처럼 작게 시작합니다.</strong> 이 노드의 2.0 m/s는 실내 로봇에는 매우 빠릅니다.</p>
+<p>Jazzy용 로봇 가운데는 <code>Twist</code> 대신 시각이 붙은 <code>TwistStamped</code>를 받는 것도 있습니다. TurtleBot3의 Jazzy용 가제보 시뮬레이션도 기본이 <code>TwistStamped</code>입니다. 토픽은 있는데 로봇이 움직이지 않으면 <code>ros2 topic info /cmd_vel -v</code>로 형식을 확인합니다.</p>
+</section>
+
+<section>
+<h2>함께 생각해 볼 질문</h2>
+<ol>
+<li>거북이가 반지름 3 m의 원을 돌게 하려면 두 값을 어떻게 정하면 될까요? 벽에 부딪히지는 않을까요?</li>
+<li>콜백 안에 <code>time.sleep(1)</code>을 넣으면 같은 노드의 0.1초짜리 타이머는 어떻게 될까요?</li>
+<li>속도 명령은 놓치면 안 되니 대기열을 100개로 늘리자는 의견이 있습니다. 찬성하나요?</li>
+<li>노드 하나에 모든 일을 넣는 것과 여러 노드로 나누는 것의 좋은 점과 나쁜 점은 무엇일까요?</li>
+</ol>
+</section>
+
+<section>
+<h2>영상에 덧붙이는 설명</h2>
+<ul>
+<li>영상과 유튜브 설명에서 거북이가 "나선"을 그린다고 했습니다. 속도가 일정하면 반지름 2 m의 원입니다(<a href="#n2">보충&nbsp;N2</a>).</li>
+<li>영상은 가상머신 대신 직접 설치를 권합니다. 실제 센서와 모터를 연결할 때의 이야기이고, 이 강의를 따라 하는 데는 가상머신으로 충분합니다(<a href="#s2">2절</a>).</li>
+<li>속도 명령을 "한 번도 놓치면 안 된다"고 했습니다. 더 중요한 것은 끊겼을 때 서는 것입니다(<a href="#n1">보충&nbsp;N1</a>).</li>
+<li>영상의 코드는 <code>rclpy.shutdown()</code>, 저장소의 코드는 <code>rclpy.try_shutdown()</code>을 씁니다(<a href="#n6">보충&nbsp;N6</a>).</li>
+<li>앱과 "보충"은 영상에 없는 내용입니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://github.com/seejokim1/ROS2_Begin_Node" target="_blank" rel="noopener">실습 저장소</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Creating-Your-First-ROS2-Package.html" target="_blank" rel="noopener">첫 패키지 만들기</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html" target="_blank" rel="noopener">파이썬 publisher와 subscriber</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html" target="_blank" rel="noopener">작업 공간과 오버레이</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/How-To-Guides/Using-callback-groups.html" target="_blank" rel="noopener">콜백 그룹</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html" target="_blank" rel="noopener">colcon</a></li>
+<li><a href="https://github.com/ROBOTIS-GIT/turtlebot3_simulations/blob/jazzy/turtlebot3_gazebo/params/turtlebot3_burger_bridge.yaml" target="_blank" rel="noopener">TurtleBot3 시뮬레이션의 연결 설정</a></li>
+<li><a href="https://github.com/ros/ros_tutorials/tree/jazzy/turtlesim" target="_blank" rel="noopener">터틀심 원본 코드</a></li>
+</ul>
+</section>
+
+</main>
+
+<footer>
+<p>Engineering Academy © Prof. See Jo Kim</p>
+</footer>
+
+<script>
+/* 코드 상자의 "복사" 버튼 */
+document.querySelectorAll(".copy").forEach(function (b) {
+  b.addEventListener("click", async function () {
+    var code = b.closest(".code").querySelector("code"), ok = true;
+    try { await navigator.clipboard.writeText(code.textContent); }
+    catch (e) {
+      var s = getSelection(), r = document.createRange();
+      r.selectNodeContents(code); s.removeAllRanges(); s.addRange(r);
+      ok = document.execCommand("copy");
+      if (ok) s.removeAllRanges();
+    }
+    b.textContent = ok ? "복사됨" : "Ctrl+C";
+    setTimeout(function () { b.textContent = "복사"; }, 1800);
+  });
+});
+</script>
+<script src="/visitor.js" defer></script>
+</body>
+</html>
