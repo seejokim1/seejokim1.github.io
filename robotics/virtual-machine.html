@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가상머신, 로봇연구에 왜 필요한가 | Engineering Academy</title>
+<meta name="description" content="로봇 없이 Windows PC 한 대로 시작하는 ROS 2 실험실. VirtualBox, Ubuntu 24.04, ROS 2 Jazzy 설치를 따라 하고, 자원 나누기와 스냅샷, 네트워크, 센서 데이터 양을 연습 앱으로 익히는 강의.">
+<style>
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+background:#f4f6f9;
+color:#333;
+}
+
+header{
+background:#1865F2;
+color:white;
+text-align:center;
+padding:40px;
+word-break:keep-all;
+}
+
+header h1{
+margin:0;
+font-size:40px;
+}
+
+header p{
+margin:10px;
+}
+
+nav{
+background:white;
+text-align:center;
+padding:15px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+nav a{
+display:inline-block;
+margin:0 20px;
+text-decoration:none;
+font-weight:bold;
+color:#333;
+}
+
+nav a:hover{
+color:#1865F2;
+}
+
+/* 본문: 사이트의 카드 모양 */
+main{
+box-sizing:border-box;
+width:90%;
+max-width:800px;
+margin:40px auto 0;
+padding:40px 40px 30px;
+background:white;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+line-height:1.8;
+word-break:keep-all;
+overflow-wrap:break-word;
+}
+
+main h2{
+margin:36px 0 10px;
+font-size:24px;
+line-height:1.4;
+color:#1865F2;
+}
+
+main a{
+color:#1865F2;
+}
+
+main li{
+margin:6px 0;
+}
+
+/* 영상: 화면 폭에 맞춰 16:9 */
+.video iframe{
+display:block;
+width:100%;
+aspect-ratio:16/9;
+border:0;
+border-radius:6px;
+}
+
+/* 영상 목차 */
+.toc{
+list-style:none;
+margin:0;
+padding:0;
+}
+
+.toc a{
+display:flex;
+gap:14px;
+padding:4px 0;
+text-decoration:none;
+}
+
+.toc a:hover{
+text-decoration:underline;
+}
+
+.toc .t{
+flex:0 0 2.6em;
+text-align:right;
+font-weight:bold;
+font-variant-numeric:tabular-nums;
+}
+
+/* 좁은 화면에서는 긴 표만 옆으로 밀어 본다 */
+.tbl{
+overflow-x:auto;
+overflow-y:hidden;
+padding:4px 0;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+line-height:1.5;
+}
+
+th, td{
+padding:10px 12px;
+border-bottom:1px solid #d9dee6;
+text-align:left;
+}
+
+th{
+border-bottom:2px solid #1865F2;
+}
+
+.num{
+white-space:nowrap;
+}
+
+thead td{
+border-bottom:2px solid #1865F2;
+}
+
+tbody th{
+font-weight:normal;
+border-bottom:1px solid #d9dee6;
+}
+
+main h4{
+margin:24px 0 6px;
+font-size:17px;
+line-height:1.4;
+}
+
+/* 코드: 긴 줄은 상자 안에서 옆으로 밀어 본다 */
+code{
+font-family:Consolas, Menlo, monospace;
+font-size:0.92em;
+background:#eef2f8;
+padding:1px 5px;
+border-radius:4px;
+overflow-wrap:anywhere;
+}
+
+pre{
+margin:16px 0;
+padding:14px 16px;
+background:#eef2f8;
+border-radius:6px;
+overflow-x:auto;
+line-height:1.55;
+font-size:15px;
+}
+
+pre code{
+padding:0;
+background:none;
+overflow-wrap:normal;
+}
+
+/* 그림 */
+figure{
+margin:16px 0;
+text-align:center;
+}
+
+figcaption{
+margin-top:8px;
+font-size:15px;
+line-height:1.5;
+}
+
+.fig{
+display:block;
+width:100%;
+max-width:640px;
+height:auto;
+margin:0 auto;
+}
+
+.sq{ max-width:480px; }
+.fig text{ font-size:22px; text-anchor:middle; fill:#333; }
+.fig .left{ text-anchor:start; }
+.fig .big{ font-weight:bold; }
+.fig .val{ font-weight:bold; fill:#1865F2; }
+
+/* 핵심 한 문장 */
+.key{
+margin:20px 0;
+padding:14px 16px;
+background:#eef2f8;
+border-radius:6px;
+text-align:center;
+font-size:20px;
+font-weight:bold;
+}
+
+footer{
+margin-top:60px;
+background:#222;
+color:white;
+text-align:center;
+padding:30px;
+}
+
+/* 맨 앞의 알림 */
+.alert{
+margin:0 0 28px;
+padding:16px 20px;
+background:#fff4e5;
+border:2px solid #c2410c;
+border-radius:8px;
+}
+
+main .alert h2{ margin:0 0 6px; color:#b03a09; }
+.alert p, .alert ul{ margin:8px 0; }
+
+/* 계산식 */
+.calc{ padding:12px 16px; background:#eef2f8; border-radius:6px; text-align:center; font-weight:bold; }
+
+/* 연습 앱: 막대의 좁은 칸에서 글자가 잘리지 않게 한다 */
+main #vm-lab .bar span{ min-width:max-content; padding:0 6px; }
+
+/* 코드 상자와 복사 버튼 */
+.code{ margin:16px 0; border-radius:6px; background:#eef2f8; overflow:hidden; }
+.code .bar{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 8px 6px 16px; background:#dbe4f3; font-size:14px; line-height:1.4; }
+.code pre{ margin:0; border-radius:0; }
+.copy{ min-width:84px; padding:6px 12px; border:1px solid #1865F2; border-radius:6px; background:white; color:#1865F2; font:inherit; font-weight:bold; cursor:pointer; }
+.copy:hover{ background:#1865F2; color:white; }
+a:focus-visible, .copy:focus-visible, pre:focus-visible{ outline:3px solid #f59e0b; outline-offset:-2px; }
+
+@media (max-width:600px){
+header{ padding:30px 15px; }
+header h1{ font-size:28px; }
+nav a{ margin:4px 10px; }
+main{ width:94%; padding:12px 12px 20px; }
+table{ font-size:90%; }
+th, td{ padding:8px 4px; }
+main ol, main ul:not(.toc){ padding-left:24px; }
+pre{ padding:12px; font-size:13px; }
+}
+
+/* 인쇄: A4, 메뉴와 바닥글과 영상은 빼고 흰 바탕에 찍는다 */
+@page{ size:A4; margin:20mm; }
+@media print{
+body{ background:white; font-size:11pt; }
+nav, footer, .video iframe{ display:none; }
+header{ background:none; color:black; padding:0; }
+header h1{ font-size:20pt; }
+main{ width:auto; max-width:none; margin:0; padding:0; border-radius:0; box-shadow:none; line-height:1.6; }
+main h2{ color:black; font-size:14pt; break-after:avoid; }
+.tbl, li, figure, pre{ break-inside:avoid; }
+pre{ white-space:pre-wrap; font-size:9.5pt; }
+.code .bar{ display:none; }
+.alert, .code{ break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>가상머신, 로봇연구에 왜 필요한가</h1>
+<p>로봇 없이 Windows PC 한 대로 시작하는 ROS 2 실험실</p>
+<p>Prof. See Jo Kim (김시조)</p>
+</header>
+
+<nav>
+<a href="https://seejokim.org/">Home</a>
+<a href="https://seejokim.org/robotics/">Robotics</a>
+<a href="https://github.com/seejokim1">GitHub</a>
+<a href="https://scholar.google.com/citations?user=F7zQCZsAAAAJ">Research</a>
+<a href="https://www.youtube.com/@SeeJo-Kim">YouTube</a>
+</nav>
+
+<main>
+
+<div class="alert" role="note">
+<h2>Ubuntu는 꼭 24.04를 받으세요</h2>
+<p>영상에 나온 ubuntu.com/download/desktop 주소는 이제 26.04를 내려받게 합니다(2026년 12월 확인). 이 강의에서 쓰는 ROS 2 Jazzy의 설치 파일은 Ubuntu 24.04용입니다. 아래 주소에서 받으세요.</p>
+<ul>
+<li>Ubuntu 24.04 공식 주소: <a href="https://releases.ubuntu.com/24.04/" target="_blank" rel="noopener">https://releases.ubuntu.com/24.04/</a></li>
+<li>받을 파일(2026년 12월 기준): <code>ubuntu-24.04.5.1-desktop-amd64.iso</code>, 약 5.8 GB</li>
+</ul>
+</div>
+
+<div class="video">
+<iframe src="https://www.youtube.com/embed/TkVuIkIUYcI" title="강의 영상: 가상머신, 로봇연구에 왜 필요한가" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<p>영상 주소: <a href="https://www.youtube.com/watch?v=TkVuIkIUYcI" target="_blank" rel="noopener">https://www.youtube.com/watch?v=TkVuIkIUYcI</a> (공개일 2026-11-07, 2분 14초)</p>
+</div>
+
+<p class="key">가상머신은 Windows 위에서 돌아가는 또 하나의 Linux 컴퓨터입니다</p>
+
+<p>로봇공학·기계공학 학부생과 대학원 신입생, 그리고 리눅스 PC가 없는 ROS 2 입문자를 위한 강의입니다. 버전과 주소는 2026년 12월 29일에 확인했습니다.</p>
+<p>다음 강의(영상): <a href="https://www.youtube.com/watch?v=sUPQSmCIdms" target="_blank" rel="noopener">ROS 2 설치, 5분 안에 끝내기</a><br>그다음 강의(영상): <a href="https://www.youtube.com/watch?v=ro65aKoyWgE" target="_blank" rel="noopener">가제보(Gazebo) 5분 만에 설치하기</a><br>전체 목록: <a href="./">로봇 강의 모음</a><br>바로 가기: <a href="#app">연습 앱</a>, <a href="#more">보충</a></p>
+
+<section>
+<h2>영상 목차</h2>
+<p>시간을 누르면 유튜브가 새 탭에서 그 장면부터 열립니다.</p>
+<ul class="toc">
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=0s" target="_blank" rel="noopener"><span class="t">0:00</span><span>실제 로봇 없이 로봇 연구 시작하기</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=10s" target="_blank" rel="noopener"><span class="t">0:10</span><span>Windows 안에 Linux를: 가상머신의 구조</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=18s" target="_blank" rel="noopener"><span class="t">0:18</span><span>① VirtualBox 설치</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=26s" target="_blank" rel="noopener"><span class="t">0:26</span><span>② Ubuntu 24.04 LTS ISO 내려받기</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=54s" target="_blank" rel="noopener"><span class="t">0:54</span><span>VirtualBox에 Ubuntu 설치하기</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=58s" target="_blank" rel="noopener"><span class="t">0:58</span><span>지름길: 미리 만든 이미지 가져오기</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=91s" target="_blank" rel="noopener"><span class="t">1:31</span><span>③ ROS 2 설치</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=97s" target="_blank" rel="noopener"><span class="t">1:37</span><span>ROS 2가 필요한 이유</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=109s" target="_blank" rel="noopener"><span class="t">1:49</span><span>왜 VirtualBox인가</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=120s" target="_blank" rel="noopener"><span class="t">2:00</span><span>라이다·뎁스 카메라 USB 연결</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=TkVuIkIUYcI&amp;t=127s" target="_blank" rel="noopener"><span class="t">2:07</span><span>안전한 가상환경에서 코드 검증하기</span></a></li>
+</ul>
+</section>
+
+<section>
+<h2>1&ensp;로봇이 없어도 시작할 수 있다</h2>
+<p>로봇팔 제어나 자율주행 연구를 시작하려면 수천만 원짜리 로봇이 있어야 할까요? 그렇지 않습니다. Windows PC 한 대에 가상머신을 만들고 그 안에서 Linux와 ROS 2를 돌리면 바로 시작할 수 있습니다.</p>
+<p>순서는 셋입니다.</p>
+<p class="key">VirtualBox → Ubuntu 24.04 LTS → ROS 2 Jazzy</p>
+</section>
+
+<section>
+<h2>2&ensp;가상머신이란: 컴퓨터 안의 컴퓨터</h2>
+<p>아래에서 위로 층이 쌓입니다. 표의 첫 줄이 그림의 맨 아래층입니다.</p>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 334" role="img" aria-label="아래부터 PC 하드웨어, Windows, VirtualBox, Ubuntu 24.04, ROS 2와 Gazebo와 내 코드가 쌓인 층 그림. 위의 두 층이 가상머신이다.">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="30" y="8" width="420" height="152" rx="8" fill="white" stroke="#1865F2" stroke-width="2.5" stroke-dasharray="8 5"/>
+<text class="val" x="240" y="34">가상머신 (컴퓨터 안의 컴퓨터)</text>
+<rect x="46" y="46" width="388" height="46" rx="6" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><text class="big" x="240.0" y="76.0" style="fill:white">ROS 2, Gazebo, 내 코드</text>
+<rect x="46" y="100" width="388" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="240.0" y="130.0">Ubuntu 24.04 (게스트)</text>
+<rect x="30" y="170" width="420" height="46" rx="6" fill="#dbe3ef" stroke="#94a3b8" stroke-width="1.5"/><text class="" x="240.0" y="200.0">VirtualBox</text>
+<rect x="30" y="224" width="420" height="46" rx="6" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><text class="" x="240.0" y="254.0">Windows (호스트)</text>
+<rect x="30" y="278" width="420" height="46" rx="6" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/><text class="" x="240.0" y="308.0">PC 하드웨어</text>
+</svg>
+<figcaption>그림 1. 가상머신의 층. 점선 안의 두 층이 가상머신입니다.</figcaption>
+</figure>
+<div class="tbl"><table>
+<thead><tr><th scope="col">층</th><th scope="col">하는 일</th></tr></thead>
+<tbody>
+<tr><th scope="row">PC 하드웨어</th><td>CPU, 메모리, 디스크, USB</td></tr>
+<tr><th scope="row">Windows (호스트)</th><td>평소에 쓰는 운영체제</td></tr>
+<tr><th scope="row">VirtualBox</th><td>가짜 컴퓨터를 만들어 주는 프로그램</td></tr>
+<tr><th scope="row">Ubuntu 24.04 (게스트)</th><td>가짜 컴퓨터 안에 설치한 Linux</td></tr>
+<tr><th scope="row">ROS 2, Gazebo, 내 코드</th><td>Linux 위에서 돌아가는 로봇 프로그램</td></tr>
+</tbody></table></div>
+<p>가상머신은 파일 몇 개로 저장됩니다. 그래서 통째로 복사하고, 되돌리고, 다른 사람에게 줄 수 있습니다.</p>
+</section>
+
+<section id="s3">
+<h2>3&ensp;따라 하기 ①: 준비와 VirtualBox 설치</h2>
+<ol>
+<li><strong>가상화 확인:</strong> 작업 관리자 → 성능 → CPU에서 "가상화: 사용"인지 봅니다. "사용 안 함"이면 PC의 BIOS(UEFI) 설정에서 Intel VT-x 또는 AMD-V(SVM)를 켭니다.</li>
+<li><a href="https://www.virtualbox.org/wiki/Downloads" target="_blank" rel="noopener">https://www.virtualbox.org/wiki/Downloads</a> 에서 <strong>Windows hosts</strong>를 눌러 받습니다. (2026년 12월 기준 7.2.24)</li>
+<li>받은 파일을 실행해 설치합니다. 설치하는 동안 네트워크가 잠깐 끊길 수 있습니다.</li>
+<li>같은 페이지의 Extension Pack은 이 강의에 필요하지 않습니다(<a href="#v8">보충&nbsp;V8</a>).</li>
+</ol>
+</section>
+
+<section>
+<h2>4&ensp;따라 하기 ②: Ubuntu 24.04 설치</h2>
+<ol>
+<li><a href="https://releases.ubuntu.com/24.04/" target="_blank" rel="noopener">https://releases.ubuntu.com/24.04/</a> 에서 <code>desktop-amd64.iso</code>로 끝나는 파일을 받습니다. 받은 파일이 온전한지는 <a href="#v9">보충&nbsp;V9</a>의 방법으로 확인합니다.</li>
+<li>VirtualBox에서 "새로 만들기"를 누릅니다. 이름은 <code>ros2-jazzy</code>처럼 알아보기 쉽게 쓰고, ISO 이미지에 방금 받은 파일을 고릅니다.</li>
+<li>무인 설치(Unattended Installation)는 끕니다. 직접 설치해야 사용자 이름과 한글 설정을 원하는 대로 할 수 있습니다.</li>
+<li>메모리, 프로세서, 디스크는 이 페이지의 앱 <a href="#app">"자원 나누기"</a>가 알려 주는 값을 넣습니다.</li>
+<li>시작하면 Ubuntu 설치 화면이 나옵니다. 안내대로 따라갑니다. "디스크를 지우고 설치"는 가상 디스크를 지우는 것이라 Windows의 파일은 안전합니다.</li>
+<li>설치가 끝나면 터미널을 열고 업데이트합니다.
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt update
+sudo apt upgrade -y</code></pre></div>
+</li>
+<li><strong>여기서 스냅샷을 하나 찍습니다</strong>(<a href="#v4">보충&nbsp;V4</a>).</li>
+</ol>
+<h3>지름길: 미리 만든 이미지</h3>
+<p>영상에 나온 <a href="https://www.linuxvmimages.com/images/ubuntu-2404/" target="_blank" rel="noopener">https://www.linuxvmimages.com/images/ubuntu-2404/</a> 에서 미리 설치된 이미지를 받아 바로 열 수 있습니다. 다만 공식 배포가 아니라 다른 사람이 만든 이미지입니다. 쓰기 전에 아래를 지킵니다.</p>
+<ul>
+<li>처음 비밀번호가 누구나 아는 값(사용자 ubuntu, 비밀번호 ubuntu)이므로 <code>passwd</code>로 바로 바꿉니다.</li>
+<li><code>sudo apt update</code>와 <code>sudo apt upgrade -y</code>로 최신 상태로 만듭니다.</li>
+<li>개인 정보나 중요한 자료는 넣지 않습니다. 오래 쓸 가상머신은 위의 방법으로 직접 만드는 편이 안전합니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>5&ensp;따라 하기 ③: 화면과 붙여넣기 편하게 (게스트 확장)</h2>
+<p>화면 크기가 고정되거나 Windows와 복사·붙여넣기가 안 될 때 게스트 확장(Guest Additions)을 설치합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt update
+sudo apt install -y build-essential dkms linux-headers-$(uname -r)</code></pre></div>
+<p>VirtualBox 위쪽 메뉴에서 [장치] → [게스트 확장 CD 이미지 삽입...]을 누른 뒤 아래를 입력합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo mkdir -p /mnt/cdrom
+sudo mount /dev/cdrom /mnt/cdrom
+sudo /mnt/cdrom/VBoxLinuxAdditions.run
+sudo reboot</code></pre></div>
+<p>다시 켜지면 [장치] → [클립보드 공유] → [양방향]을 고르고, 터미널에서 확인합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>VBoxControl --version</code></pre></div>
+<p>그래도 붙여넣기가 안 되면 화면 방식(Wayland) 때문일 수 있습니다. 로그아웃하고, 사용자를 고른 뒤 오른쪽 아래 톱니바퀴에서 "Ubuntu on Xorg"를 골라 로그인합니다.</p>
+</section>
+
+<section>
+<h2>6&ensp;따라 하기 ④: ROS 2 Jazzy 설치</h2>
+<p>영상에서는 생략한 부분입니다. 공식 문서의 순서를 따릅니다. 가상머신의 터미널에 한 덩어리씩 붙여 넣습니다.</p>
+<h3>0) 언어 설정 확인</h3>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>locale</code></pre></div>
+<p><code>LANG</code> 줄에 <code>UTF-8</code>이 보이면 그대로 다음으로 갑니다. <code>ko_KR.UTF-8</code>도 괜찮습니다.</p>
+<p><code>UTF-8</code>이 없을 때만 아래를 실행합니다. 이때 시스템 언어가 영어로 바뀝니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt update &amp;&amp; sudo apt install -y locales
+sudo locale-gen en_US en_US.UTF-8
+sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
+export LANG=en_US.UTF-8</code></pre></div>
+<h3>1) 저장소 준비</h3>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt install -y software-properties-common curl
+sudo add-apt-repository universe</code></pre></div>
+<h3>2) ROS 2 저장소 등록</h3>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
+curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release &amp;&amp; echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb</code></pre></div>
+<h3>3) 설치 (시간이 걸립니다)</h3>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt update
+sudo apt upgrade -y
+sudo apt install -y ros-jazzy-desktop</code></pre></div>
+<h3>4) 터미널을 열 때마다 ROS 2를 쓰도록 등록</h3>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>echo "source /opt/ros/jazzy/setup.bash" &gt;&gt; ~/.bashrc
+source ~/.bashrc</code></pre></div>
+<h3>5) 확인: 터미널 두 개를 엽니다</h3>
+<p>첫째 터미널:</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 run demo_nodes_cpp talker</code></pre></div>
+<p>둘째 터미널:</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 run demo_nodes_py listener</code></pre></div>
+<p>한쪽에 <code>Publishing</code>, 다른 쪽에 <code>I heard</code>가 나오면 성공입니다. 멈출 때는 Ctrl+C를 누릅니다. <strong>여기서 스냅샷을 하나 더 찍습니다.</strong></p>
+<p>공식 문서: <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener">https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html</a></p>
+</section>
+
+<section>
+<h2>7&ensp;왜 ROS 2인가</h2>
+<p>ROS 2는 로봇 프로그램의 뼈대입니다. 센서, 판단, 구동을 맡은 작은 프로그램들이 서로 메시지를 주고받게 해 줍니다. 영상이 꼽은 대표 도구는 셋입니다.</p>
+<ul>
+<li><strong>MoveIt:</strong> 로봇팔이 부딪히지 않고 움직이는 길을 찾습니다(모션 플래닝).</li>
+<li><strong>SLAM:</strong> 지도를 그리면서 자기 위치도 찾습니다.</li>
+<li><strong>Nav2:</strong> 지도 위에서 목적지까지 스스로 갑니다(내비게이션).</li>
+</ul>
+</section>
+
+<section>
+<h2>8&ensp;왜 VirtualBox인가</h2>
+<ul>
+<li>기본 패키지가 무료 오픈 소스입니다(GPL 버전 3).</li>
+<li>가상머신을 통째로 복제하고 나누기 쉽습니다. 수업에서 모두 같은 환경을 쓸 수 있습니다.</li>
+<li>USB로 꽂은 센서를 가상머신에 넘겨줄 수 있습니다(한계는 <a href="#v7">보충&nbsp;V7</a>).</li>
+<li>코드를 마음껏 시험하다 망가져도 스냅샷으로 되돌립니다. Windows는 그대로입니다.</li>
+</ul>
+</section>
+
+<section id="app">
+<h2>직접 해 보기: 가상머신 연습실</h2>
+<p><strong>보충:</strong> 이 앱은 영상에 없는 내용입니다. 원리를 익히는 연습용이며, 진짜 가상머신을 만들거나 바꾸는 프로그램은 아닙니다.</p>
+
+<h3>이렇게 해 보세요</h3>
+<ol>
+<li>"자원 나누기"에 내 PC의 메모리와 코어 수를 넣고 하려는 일을 고릅니다. 나온 값을 VirtualBox에 그대로 넣습니다.</li>
+<li>"스냅샷 연습"에서 스냅샷을 찍지 않고 "실수로 설정 망가뜨리기"를 누릅니다. 처음부터 다시 한 뒤, 이번에는 먼저 찍고 망가뜨려 봅니다.</li>
+<li>스냅샷으로 되돌린 다음 "과제 파일 만들기"를 누르고, 이전 스냅샷으로 다시 되돌립니다. 파일은 어떻게 되나요(<a href="#v4">보충&nbsp;V4</a>)?</li>
+<li>"네트워크"에서 NAT와 브리지를 바꾸고, 도메인 번호를 서로 다르게도 해 봅니다. 로봇의 노드가 보이는 조건은 무엇인가요(<a href="#v6">보충&nbsp;V6</a>)?</li>
+<li>"센서 데이터 양"에서 해상도를 640x480에서 1920x1080으로 바꿉니다. USB 2.0으로 될까요(<a href="#v7">보충&nbsp;V7</a>)?</li>
+</ol>
+<div id="vm-lab"></div>
+<script src="vm-lab.js"></script>
+</section>
+
+<section>
+<h2>9&ensp;핵심</h2>
+<ul>
+<li>가상머신은 Windows 위에서 돌아가는 또 하나의 Linux 컴퓨터입니다.</li>
+<li>Ubuntu 24.04와 ROS 2 Jazzy는 짝입니다. Ubuntu 버전부터 맞춥니다.</li>
+<li>설치가 한 단계 끝날 때마다 스냅샷을 찍습니다.</li>
+</ul>
+</section>
+
+<section id="more">
+<h2>보충: 영상에 없는 중요한 내용</h2>
+<p>영상에는 없지만 알아 두면 좋은 내용을 모았습니다. 필요한 항목부터 읽어도 됩니다.</p>
+<ul>
+<li><a href="#v1">V1. Ubuntu와 ROS 2는 짝이 정해져 있다</a></li>
+<li><a href="#v2">V2. 가상화는 어떻게 빠를까</a></li>
+<li><a href="#v3">V3. 다른 방법과 비교하기</a></li>
+<li><a href="#v4">V4. 스냅샷 잘 쓰기</a></li>
+<li><a href="#v5">V5. 답답하게 느릴 때</a></li>
+<li><a href="#v6">V6. 진짜 로봇과 통신하려면: 네트워크</a></li>
+<li><a href="#v7">V7. USB 센서를 붙이기 전에: 데이터 양을 계산하자</a></li>
+<li><a href="#v8">V8. 무료라고 다 같은 무료가 아니다</a></li>
+<li><a href="#v9">V9. 받은 파일이 진짜인지 확인하기</a></li>
+</ul>
+
+<h3 id="v1">V1. (보충) Ubuntu와 ROS 2는 짝이 정해져 있다</h3>
+<div class="tbl"><table>
+<thead><tr><th scope="col">ROS 2</th><th scope="col">맞는 Ubuntu</th><th scope="col">함께 쓰는 Gazebo(권장)</th><th scope="col">공식 지원 끝</th></tr></thead>
+<tbody>
+<tr><th scope="row">Humble (2022)</th><td>22.04</td><td>Fortress</td><td>2027년 5월</td></tr>
+<tr><th scope="row"><strong>Jazzy (2024)</strong></th><td><strong>24.04</strong></td><td><strong>Harmonic</strong></td><td><strong>2029년 5월</strong></td></tr>
+<tr><th scope="row">Lyrical (2026)</th><td>26.04</td><td>Jetty</td><td>2031년 5월</td></tr>
+</tbody></table></div>
+<ul>
+<li>Ubuntu 26.04에서는 이 강의의 <code>ros-jazzy-desktop</code> 설치가 되지 않습니다. 반대로 최신 Lyrical은 26.04가 기본입니다.</li>
+<li>이 강의와 seejokim.org의 실습 코드는 Jazzy 기준입니다. 새 버전으로 가려면 Ubuntu, ROS 2, Gazebo, 실습 패키지를 함께 바꿔야 합니다.</li>
+<li>내 버전 확인: <code>lsb_release -a</code>, <code>echo $ROS_DISTRO</code></li>
+</ul>
+
+<h3 id="v2">V2. (보충) 가상화는 어떻게 빠를까</h3>
+<p>흉내(에뮬레이션)는 CPU 명령을 하나하나 번역해 느립니다. 가상화는 같은 종류의 CPU가 게스트의 명령을 직접 실행하고, 하드웨어를 건드리는 위험한 명령에서만 VirtualBox가 끼어듭니다. 이 일을 돕는 CPU 기능이 Intel VT-x와 AMD-V입니다. 그래서 <a href="#s3">3절</a>에서 "가상화: 사용"을 먼저 확인했습니다.</p>
+<ul>
+<li>계산만 하는 일은 실제 PC와 비슷하게 빠릅니다.</li>
+<li>화면(3D), 디스크, USB, 네트워크처럼 하드웨어를 자주 쓰는 일은 거쳐 가는 만큼 느려집니다.</li>
+</ul>
+
+<h3 id="v3">V3. (보충) 다른 방법과 비교하기</h3>
+<div class="tbl"><table>
+<thead><tr><th scope="col">방법</th><th scope="col">좋은 점</th><th scope="col">아쉬운 점</th><th scope="col">알맞은 사람</th></tr></thead>
+<tbody>
+<tr><th scope="row">VirtualBox</th><td>Windows와 함께 쓰고, 스냅샷과 복제가 쉽다</td><td>3D와 카메라가 느리다</td><td>처음 배우는 사람, 수업</td></tr>
+<tr><th scope="row">WSL2</th><td>가볍고 빠르게 켜진다</td><td>USB를 바로 못 쓴다(usbipd-win을 따로 설치)</td><td>명령어와 코드 위주</td></tr>
+<tr><th scope="row">듀얼 부팅</th><td>하드웨어 성능을 모두 쓴다</td><td>다시 켜야 바꿀 수 있고, 디스크를 나누다 실수하면 위험하다</td><td>큰 시뮬레이션, 실제 센서</td></tr>
+<tr><th scope="row">전용 Linux PC</th><td>가장 빠르고 안정하다</td><td>PC가 한 대 더 필요하다</td><td>실제 로봇 연구</td></tr>
+</tbody></table></div>
+<p>권하는 길은 VirtualBox로 배우고, Gazebo가 답답해지거나 실제 센서를 붙일 때 듀얼 부팅이나 전용 PC로 옮기는 것입니다.</p>
+
+<h3 id="v4">V4. (보충) 스냅샷 잘 쓰기</h3>
+<p>스냅샷은 가상머신의 한순간을 저장한 것입니다. 되돌리면 디스크까지 그 순간으로 돌아갑니다.</p>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 290" role="img" aria-label="스냅샷 01, 02, 03을 차례로 찍은 뒤 설정이 망가지면 03으로 되돌리는 그림.">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="20" y="10" width="300" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="170.0" y="40.0">01 Ubuntu 새 설치</text>
+<rect x="20" y="84" width="300" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="170.0" y="114.0">02 게스트 확장</text>
+<rect x="20" y="158" width="300" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="170.0" y="188.0">03 ROS 2 Jazzy</text>
+<rect x="20" y="232" width="300" height="46" rx="6" fill="#fdeee6" stroke="#c2410c" stroke-width="1.5"/><text class="" x="170.0" y="262.0">설정이 망가짐</text>
+<line x1="170" y1="56" x2="170" y2="82" stroke="#555" stroke-width="2.5" marker-end="url(#a2)"/>
+<line x1="170" y1="130" x2="170" y2="156" stroke="#555" stroke-width="2.5" marker-end="url(#a2)"/>
+<line x1="170" y1="204" x2="170" y2="230" stroke="#555" stroke-width="2.5" marker-end="url(#a2)"/>
+<path d="M320 255H366V181H324" fill="none" stroke="#1865F2" stroke-width="3" marker-end="url(#a2)"/>
+<text class="val left" x="376" y="225">되돌리기</text>
+</svg>
+<figcaption>그림 2. 설정이 망가지면 03번 스냅샷으로 되돌립니다. 03번을 찍은 뒤에 만든 파일도 함께 사라집니다.</figcaption>
+</figure>
+<div class="tbl"><table>
+<thead><tr><th scope="col">언제</th><th scope="col">이름의 예</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ubuntu 설치와 업데이트 뒤</th><td>01 Ubuntu 새 설치</td></tr>
+<tr><th scope="row">게스트 확장 설치 뒤</th><td>02 게스트 확장</td></tr>
+<tr><th scope="row">ROS 2 확인 뒤</th><td>03 ROS 2 Jazzy</td></tr>
+<tr><th scope="row">큰 패키지를 설치하기 전</th><td>04 Gazebo 설치 전</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>되돌리면 그 뒤에 만든 파일은 모두 사라집니다.</strong> 코드는 GitHub에 올리거나 공유 폴더에 둡니다. 되돌리기 전에 지금 상태도 스냅샷으로 찍어 두면 안전합니다.</li>
+<li>스냅샷은 백업이 아닙니다. PC의 디스크가 고장 나면 함께 사라집니다. 백업하려면 가상머신을 끄고 [파일] → [가상 시스템 내보내기]로 파일을 만들어 다른 곳에 둡니다.</li>
+<li>스냅샷마다 디스크를 차지합니다. 오래된 것은 지웁니다. 스냅샷을 지워도 지금 상태는 바뀌지 않습니다.</li>
+</ul>
+
+<h3 id="v5">V5. (보충) 답답하게 느릴 때</h3>
+<p>위에서부터 차례로 확인합니다.</p>
+<ol>
+<li><strong>프로세서를 너무 많이 주지 않았나요?</strong> 물리 코어 수를 넘기면 오히려 느려집니다. VirtualBox 설명서도 넘기지 말라고 합니다.</li>
+<li><strong>메모리가 모자라지 않나요?</strong> Windows와 Ubuntu가 함께 써야 합니다. 앱의 <a href="#app">"자원 나누기"</a>를 다시 봅니다.</li>
+<li><strong>가상머신 창 아래에 초록 거북이가 있나요?</strong> Windows의 가상화 기능(Hyper-V)이 켜져 있어 VirtualBox가 느린 방식으로 돌고 있다는 표시입니다. WSL2, Docker Desktop, Windows 보안의 "메모리 무결성"이 원인일 때가 많습니다. 끄면 빨라지지만 WSL2와 Docker를 못 쓰게 되거나 <strong>PC의 보안이 낮아집니다.</strong> 쓸 만하면 그대로 두고, 꼭 필요할 때만 뜻을 알고 바꿉니다. 학교나 회사의 PC는 관리자에게 묻습니다.</li>
+<li><strong>Gazebo가 안 열리거나 화면이 깨지나요?</strong> Gazebo는 OpenGL 3.3 이상이 필요하고 4.3 이상을 권합니다. VirtualBox의 리눅스 게스트는 게스트 확장과 3D 가속을 켰을 때 OpenGL 4.1까지 지원합니다. 문제가 생기면 [디스플레이]의 3D 가속을 끄거나, 터미널에서 그래픽 카드 대신 CPU로 그리게 합니다(느리지만 안정합니다).
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>export LIBGL_ALWAYS_SOFTWARE=1
+gz sim shapes.sdf</code></pre></div>
+</li>
+<li><strong>시뮬레이션 시간이 천천히 가나요?</strong> Gazebo 아래쪽의 실시간 비율(RTF)이 100 %보다 작으면 실제 시간보다 느리다는 뜻입니다. RTF가 50 %이면 가상 세계의 10초를 계산하는 데 20초가 걸립니다. 결과가 틀린 것은 아니지만, ROS 2 노드도 시뮬레이션 시간을 쓰게 해야 합니다(<code>use_sim_time</code>을 <code>true</code>로).</li>
+</ol>
+
+<h3 id="v6">V6. (보충) 진짜 로봇과 통신하려면: 네트워크</h3>
+<p>ROS 2는 같은 망에 있는 노드를 자동으로 찾습니다. 가상머신의 기본 연결인 NAT에서는 바깥에서 가상머신으로 들어올 수 없어 로봇과 서로 찾지 못합니다.</p>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 300" role="img" aria-label="NAT에서는 로봇의 신호가 가상머신 앞에서 막히고, 브리지에서는 가상머신까지 닿는 그림.">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text class="big left" x="10" y="22">NAT: 로봇이 들어올 수 없다</text>
+<rect x="10" y="66" width="84" height="46" rx="6" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><text class="" x="52.0" y="96.0">로봇</text>
+<rect x="134" y="66" width="84" height="46" rx="6" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><text class="" x="176.0" y="96.0">공유기</text>
+<rect x="258" y="34" width="212" height="94" rx="8" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><text x="364" y="58">Windows PC</text>
+<rect x="306" y="66" width="150" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="381.0" y="96.0">가상머신</text>
+<line x1="96" y1="89" x2="131" y2="89" stroke="#c2410c" stroke-width="3"/>
+<line x1="221" y1="89" x2="252" y2="89" stroke="#c2410c" stroke-width="3"/><path d="M272 79l20 20m0 -20l-20 20" stroke="#c2410c" stroke-width="4" fill="none"/>
+<text class="big left" x="10" y="178">브리지: 로봇이 들어올 수 있다</text>
+<rect x="10" y="222" width="84" height="46" rx="6" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><text class="" x="52.0" y="252.0">로봇</text>
+<rect x="134" y="222" width="84" height="46" rx="6" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><text class="" x="176.0" y="252.0">공유기</text>
+<rect x="258" y="190" width="212" height="94" rx="8" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><text x="364" y="214">Windows PC</text>
+<rect x="306" y="222" width="150" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="381.0" y="252.0">가상머신</text>
+<line x1="96" y1="245" x2="131" y2="245" stroke="#1865F2" stroke-width="3"/>
+<line x1="221" y1="245" x2="303" y2="245" stroke="#1865F2" stroke-width="3" marker-end="url(#a3)"/>
+</svg>
+<figcaption>그림 3. NAT와 브리지. NAT에서도 가상머신에서 인터넷으로 나가는 것은 됩니다.</figcaption>
+</figure>
+<div class="tbl"><table>
+<thead><tr><th scope="col">연결 방식</th><th scope="col">가상머신 → 인터넷</th><th scope="col">Windows → 가상머신</th><th scope="col">로봇 → 가상머신</th></tr></thead>
+<tbody>
+<tr><th scope="row">NAT (기본값)</th><td>된다</td><td>포트 전달 필요</td><td>포트 전달 필요</td></tr>
+<tr><th scope="row">브리지</th><td>된다</td><td>된다</td><td>된다</td></tr>
+<tr><th scope="row">호스트 전용</th><td>안 된다</td><td>된다</td><td>안 된다</td></tr>
+</tbody></table></div>
+<ul>
+<li>혼자 시뮬레이션만 하면 NAT로 충분합니다. 로봇이나 다른 PC와 통신하려면 브리지로 바꿉니다.</li>
+<li>같은 교실에서 여럿이 실습하면 서로의 로봇이 보입니다. 조마다 다른 도메인 번호를 씁니다.
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>export ROS_DOMAIN_ID=5</code></pre></div>
+</li>
+<li>도메인 번호마다 쓰는 포트가 다릅니다. 발견 포트 = 7400 + 250 × 도메인 번호입니다. 0번은 7400, 1번은 7650, 5번은 8650입니다. 리눅스에서는 0~101번이 안전합니다. 102번이면 32900이 되어 리눅스가 임시로 쓰는 포트(32768~60999)와 겹칩니다.</li>
+<li>내 PC 안에서만 통신하게 막으려면 <code>export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST</code>를 입력합니다.</li>
+</ul>
+
+<h3 id="v7">V7. (보충) USB 센서를 붙이기 전에: 데이터 양을 계산하자</h3>
+<p>영상은 USB 연결이 쉽다고 했습니다. 연결하는 방법은 쉽지만 카메라는 데이터가 많습니다.</p>
+<p class="calc">압축하지 않은 영상의 양<br>= 가로 × 세로 × 1초의 장수 × 점마다 바이트</p>
+<ul>
+<li>640 × 480, 30장, 컬러 3바이트: 640 × 480 × 30 × 3 = 27,648,000바이트 = 27.6 MB/s</li>
+<li>깊이 2바이트: 18.4 MB/s</li>
+<li>합 46.1 MB/s = 369 Mbps입니다. USB 2.0의 이론 최대 480 Mbps의 77 %라 빠듯합니다.</li>
+<li>1920 × 1080이면 311 MB/s = 2,488 Mbps로 USB 3.0이 필요합니다.</li>
+<li>2D 라이다는 360점 × 10바퀴 × 8바이트 = 0.029 MB/s로 아주 작습니다.</li>
+</ul>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 266" role="img" aria-label="센서의 데이터 양 막대그래프. 2D 라이다 0.029, 640×480 컬러와 깊이 46.1, 1920×1080 컬러와 깊이 311 MB/s. USB 2.0의 한계는 480 Mbps이다.">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text class="left" x="28" y="66">2D 라이다</text><rect x="20" y="76" width="1.0" height="26" fill="#1865F2"/><text class="big left" x="114.5" y="97">0.029 MB/s</text>
+<text class="left" x="28" y="138">640 × 480 컬러+깊이, 30장</text><rect x="20" y="148" width="63.4" height="26" fill="#1865F2"/><text class="big left" x="114.5" y="169">46.1 MB/s</text>
+<text class="left" x="28" y="210">1920 × 1080 컬러+깊이, 30장</text><rect x="20" y="220" width="427.7" height="26" fill="#1865F2"/><text class="big left" x="437.7" y="241" style="text-anchor:end;fill:white">311 MB/s</text>
+<line x1="20" y1="44" x2="20" y2="256" stroke="#555" stroke-width="1.5"/>
+<line x1="102.5" y1="76" x2="102.5" y2="106" stroke="#c2410c" stroke-width="3" stroke-dasharray="6 4"/><line x1="102.5" y1="148" x2="102.5" y2="178" stroke="#c2410c" stroke-width="3" stroke-dasharray="6 4"/><line x1="102.5" y1="220" x2="102.5" y2="250" stroke="#c2410c" stroke-width="3" stroke-dasharray="6 4"/>
+<text class="left" x="20" y="22" style="fill:#c2410c;font-weight:bold">USB 2.0의 이론 최대 480 Mbps</text>
+</svg>
+<figcaption>그림 4. 센서가 1초에 보내는 데이터. 주황 점선은 480 Mbps, 곧 480 ÷ 8 = 60 MB/s의 자리입니다.</figcaption>
+</figure>
+<p>그래서 이렇게 합니다.</p>
+<ul>
+<li><strong>라이다, 조이스틱, 아두이노</strong>처럼 데이터가 적은 장치는 가상머신에서도 잘 맞습니다.</li>
+<li><strong>카메라</strong>는 조심합니다. VirtualBox 설명서도 웹캠처럼 일정한 속도로 계속 보내는 장치는 성능이 좋지 않다고 밝힙니다. 해상도와 장수를 낮추거나 실제 Linux PC를 씁니다.</li>
+<li>방법: 가상머신을 끄고 [설정] → [USB]에서 USB 3.0(xHCI)을 고릅니다. 켠 뒤 [장치] → [USB]에서 센서를 고릅니다. 터미널에서 <code>lsusb</code>로 보이는지 확인합니다. 연결하는 동안 Windows에서는 그 장치를 쓸 수 없습니다.</li>
+<li>모터를 빠르고 정확한 박자로 제어하는 일(실시간 제어)은 가상머신에 맡기지 않습니다. 가상머신은 Windows가 바쁘면 잠깐씩 멈출 수 있습니다. 그런 제어는 로봇의 제어기에 두고, 가상머신은 지켜보거나 목표를 보내는 일을 맡습니다.</li>
+</ul>
+
+<h3 id="v8">V8. (보충) 무료라고 다 같은 무료가 아니다</h3>
+<ul>
+<li>VirtualBox 기본 패키지: GPL 버전 3, 누구나 어디서나 무료입니다.</li>
+<li>Extension Pack: 개인 사용과 교육에는 무료지만 회사에서 쓰려면 상업용 라이선스가 필요합니다. 원격 화면, 디스크 암호화 같은 추가 기능이 들어 있습니다.</li>
+<li>USB 2.0과 3.0은 예전에는 Extension Pack이 있어야 했지만 7.0부터 기본 패키지에 들어갔습니다. 이 강의에는 Extension Pack이 필요 없습니다.</li>
+</ul>
+
+<h3 id="v9">V9. (보충) 받은 파일이 진짜인지 확인하기</h3>
+<p>내려받다 깨지거나 바뀐 파일을 설치하면 원인을 모르는 오류로 고생합니다. 파일의 지문(SHA-256)을 비교합니다.</p>
+<ol>
+<li><a href="https://releases.ubuntu.com/24.04/" target="_blank" rel="noopener">https://releases.ubuntu.com/24.04/</a> 에서 <code>SHA256SUMS</code>를 엽니다.</li>
+<li>Windows의 명령 프롬프트에서 ISO가 있는 폴더로 가서 입력합니다.
+<div class="code"><div class="bar"><span>Windows 명령 프롬프트</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>certutil -hashfile ubuntu-24.04.5.1-desktop-amd64.iso SHA256</code></pre></div>
+</li>
+<li>나온 긴 값이 <code>SHA256SUMS</code>의 같은 파일 이름 옆의 값과 같으면 됩니다.</li>
+</ol>
+</section>
+
+<section>
+<h2>함께 생각해 볼 질문</h2>
+<ol>
+<li>가상머신에 PC의 코어를 모두 주면 왜 오히려 느려질 수 있을까요?</li>
+<li>친구에게 내 가상머신 파일을 줄 때 먼저 지워야 할 것은 무엇일까요?</li>
+<li>30명이 한 교실에서 TurtleBot3 실습을 합니다. 도메인 번호와 네트워크를 어떻게 정하면 좋을까요?</li>
+<li>1280 × 720 컬러 영상을 1초에 15장 보내면 USB 2.0으로 될까요? <a href="#app">앱</a>으로 확인해 봅시다.</li>
+</ol>
+</section>
+
+<section>
+<h2>영상에 덧붙이는 설명</h2>
+<ul>
+<li>영상의 ubuntu.com/download/desktop 주소는 영상이 나온 뒤 받는 버전이 바뀌었습니다. 24.04는 <a href="https://releases.ubuntu.com/24.04/" target="_blank" rel="noopener">releases.ubuntu.com/24.04</a> 에서 받습니다. 다른 미러를 쓸 때도 파일 이름에 24.04가 있는지 확인합니다.</li>
+<li>영상은 "최신 ROS 2"라고 했지만 이 강의에서 쓰는 것은 Jazzy입니다. 2026년 5월에 Lyrical이 나와 지금 가장 새로운 버전은 Lyrical입니다.</li>
+<li>영상은 VirtualBox가 "완전한 무료"라고 했습니다. 기본 패키지는 그렇고, Extension Pack은 조건이 있습니다(<a href="#v8">보충&nbsp;V8</a>).</li>
+<li>영상 목차에서는 ROS 2 설치가 ③이지만 이 페이지에서는 ④입니다. 영상에 없는 게스트 확장을 ③으로 넣었기 때문입니다.</li>
+<li>앱의 권장값은 이 강의에서 정한 것입니다. 앱과 "보충"은 영상에 없는 내용입니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener">ROS 2 Jazzy 설치</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Releases.html" target="_blank" rel="noopener">ROS 2 배포판 목록</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Domain-ID.html" target="_blank" rel="noopener">ROS_DOMAIN_ID</a></li>
+<li><a href="https://gazebosim.org/docs/harmonic/ros_installation/" target="_blank" rel="noopener">Gazebo와 ROS의 짝</a></li>
+<li><a href="https://gazebosim.org/docs/latest/troubleshooting" target="_blank" rel="noopener">Gazebo 문제 해결</a></li>
+<li><a href="https://www.virtualbox.org/wiki/Downloads" target="_blank" rel="noopener">VirtualBox 내려받기</a></li>
+<li><a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html" target="_blank" rel="noopener">VirtualBox 7.2 네트워크 설명</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows/wsl/connect-usb" target="_blank" rel="noopener">WSL에서 USB 쓰기</a></li>
+</ul>
+</section>
+
+</main>
+
+<footer>
+<p>Engineering Academy © Prof. See Jo Kim</p>
+</footer>
+
+<script>
+/* 코드 상자의 "복사" 버튼 */
+document.querySelectorAll(".copy").forEach(function (b) {
+  b.addEventListener("click", async function () {
+    var code = b.closest(".code").querySelector("code"), ok = true;
+    try { await navigator.clipboard.writeText(code.textContent); }
+    catch (e) {
+      var s = getSelection(), r = document.createRange();
+      r.selectNodeContents(code); s.removeAllRanges(); s.addRange(r);
+      ok = document.execCommand("copy");
+      if (ok) s.removeAllRanges();
+    }
+    b.textContent = ok ? "복사됨" : "Ctrl+C";
+    setTimeout(function () { b.textContent = "복사"; }, 1800);
+  });
+});
+</script>
+<script src="/visitor.js" defer></script>
+</body>
+</html>
