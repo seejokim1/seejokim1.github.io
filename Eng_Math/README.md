@@ -36,3 +36,14 @@ Prof. See Jo Kim (김시조)의 공학수학 강의입니다.
 - 실험 앱: https://seejokim.org/Eng_Math/leaf-vorticity.html#app
 - 강의 영상: https://www.youtube.com/watch?v=mbhQNfCWMII
 - 유튜브 채널: [Engineering Academy by Prof. See Jo Kim](https://www.youtube.com/@SeeJo-Kim)
+
+## 소의 겉면만 스캔하면 부피가 나올까?
+
+경계가 속을 말해 주는 적분, 발산 정리
+
+라이다로 잰 소의 겉면에서 부피를 구하는 방법을 따라가며 발산 정리의 뜻을 알아보는 강의입니다. 미적분학의 기본 정리부터 그린 정리와 땅 측량, 발산 정리, 겉면으로 부피를 재는 공식, 부력, 유한체적법까지 다룹니다. 대학생과 일반인을 위한 강의입니다. 땅의 넓이와 소의 부피를 직접 재 보는 실험 앱과 수학 보충이 들어 있습니다. 영상은 Python Manim 애니메이션이고, 내레이션은 AI 음성으로 만들었습니다.
+
+- 강의 페이지: https://seejokim.org/Eng_Math/divergence-theorem.html
+- 실험 앱: https://seejokim.org/Eng_Math/divergence-theorem.html#app
+- 강의 영상: https://www.youtube.com/watch?v=rI48hcEB1yw
+- 유튜브 채널: [Engineering Academy by Prof. See Jo Kim](https://www.youtube.com/@SeeJo-Kim)
