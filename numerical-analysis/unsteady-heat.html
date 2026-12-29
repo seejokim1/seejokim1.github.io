@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>비정상 열전달: 열을 켠 순간부터 정상 상태까지 | Engineering Academy</title>
+<meta name="description" content="열을 켠 막대의 온도가 정상 상태에 이르는 과정을 FDM · FEM · FVM과 양해법, 음해법, 크랭크–니콜슨으로 계산하는 수치해석 강의와 실험 앱.">
+<!-- 자료: papers/unsteady-heat-notes.md. 모양: numerical-analysis/fdm-fem-fvm.html -->
+<style>
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+background:#f4f6f9;
+color:#333;
+}
+
+header{
+background:#1865F2;
+color:white;
+text-align:center;
+padding:40px;
+word-break:keep-all;
+}
+
+header h1{
+margin:0;
+font-size:40px;
+}
+
+header p{
+margin:10px;
+}
+
+nav{
+background:white;
+text-align:center;
+padding:15px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+nav a{
+display:inline-block;
+margin:0 20px;
+text-decoration:none;
+font-weight:bold;
+color:#333;
+}
+
+nav a:hover{
+color:#1865F2;
+}
+
+/* 본문: 사이트의 카드 모양 */
+main{
+box-sizing:border-box;
+width:90%;
+max-width:800px;
+margin:40px auto 0;
+padding:40px 40px 30px;
+background:white;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+line-height:1.8;
+word-break:keep-all;
+overflow-wrap:break-word;
+}
+
+main h2{
+margin:36px 0 10px;
+font-size:24px;
+line-height:1.4;
+color:#1865F2;
+}
+
+main a{
+color:#1865F2;
+}
+
+main li{
+margin:6px 0;
+}
+
+/* 영상: 화면 폭에 맞춰 16:9 */
+.video iframe{
+display:block;
+width:100%;
+aspect-ratio:16/9;
+border:0;
+border-radius:6px;
+}
+
+/* 영상 목차 */
+.toc{
+list-style:none;
+margin:0;
+padding:0;
+}
+
+.toc a{
+display:flex;
+gap:14px;
+padding:4px 0;
+text-decoration:none;
+}
+
+.toc a:hover{
+text-decoration:underline;
+}
+
+.toc .t{
+flex:0 0 2.6em;
+text-align:right;
+font-weight:bold;
+font-variant-numeric:tabular-nums;
+}
+
+/* 좁은 화면에서는 긴 수식과 표만 옆으로 밀어 본다 */
+.eq, .tbl{
+overflow-x:auto;
+overflow-y:hidden;
+padding:4px 0;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+line-height:1.5;
+}
+
+th, td{
+padding:10px 12px;
+border-bottom:1px solid #d9dee6;
+text-align:left;
+}
+
+th{
+border-bottom:2px solid #1865F2;
+}
+
+.num{
+white-space:nowrap;
+}
+
+thead td{
+border-bottom:2px solid #1865F2;
+}
+
+tbody th{
+font-weight:normal;
+border-bottom:1px solid #d9dee6;
+}
+
+main h3{
+margin:30px 0 8px;
+font-size:20px;
+line-height:1.4;
+}
+
+main h4{
+margin:24px 0 6px;
+font-size:17px;
+line-height:1.4;
+}
+
+/* 코드: 긴 줄은 상자 안에서 옆으로 밀어 본다 */
+code{
+font-family:Consolas, Menlo, monospace;
+font-size:0.92em;
+background:#eef2f8;
+padding:1px 5px;
+border-radius:4px;
+overflow-wrap:anywhere;
+}
+
+pre{
+margin:16px 0;
+padding:14px 16px;
+background:#eef2f8;
+border-radius:6px;
+overflow-x:auto;
+line-height:1.55;
+font-size:15px;
+}
+
+pre code{
+padding:0;
+background:none;
+overflow-wrap:normal;
+}
+
+/* 그림 */
+figure{
+margin:16px 0;
+text-align:center;
+}
+
+figcaption{
+margin-top:8px;
+font-size:15px;
+line-height:1.5;
+}
+
+.fig{
+display:block;
+width:100%;
+max-width:640px;
+height:auto;
+margin:0 auto;
+}
+
+.fig text{ font-size:22px; text-anchor:middle; fill:#333; }
+.fig .val{ font-weight:bold; fill:#1865F2; }
+.fig .tile{ fill:#eef2f8; stroke:#8a94a6; stroke-width:1.5; }
+.fig .edge{ stroke:#1865F2; stroke-width:2; }
+.fig .gone{ stroke:#8a94a6; stroke-width:1.5; stroke-dasharray:3 6; }
+.fig .ao{ stroke:#1865F2; stroke-width:4; }
+.fig .ho, .fig .dot{ fill:#1865F2; }
+.fig .known{ fill:white; stroke:#1865F2; stroke-width:2.5; }
+.fig .hat{ fill:none; stroke:#8a94a6; stroke-width:2; }
+.fig .hat.on{ stroke:#1865F2; stroke-width:4; }
+.fig .wall{ stroke:#333; stroke-width:6; }
+
+footer{
+margin-top:60px;
+background:#222;
+color:white;
+text-align:center;
+padding:30px;
+}
+
+@media (max-width:600px){
+header{ padding:30px 15px; }
+header h1{ font-size:28px; }
+nav a{ margin:4px 10px; }
+main{ width:94%; padding:12px 12px 20px; }
+table{ font-size:90%; }
+th, td{ padding:8px 4px; }
+.many table{ font-size:78%; }
+.many th, .many td{ padding:8px 2px; }
+.eq{ font-size:77%; }
+main ol, main ul:not(.toc){ padding-left:24px; }
+pre{ padding:12px; font-size:13px; }
+}
+
+/* 인쇄: A4, 메뉴와 바닥글과 영상은 빼고 흰 바탕에 찍는다 */
+@page{ size:A4; margin:20mm; }
+@media print{
+body{ background:white; font-size:11pt; }
+nav, footer, .video iframe{ display:none; }
+header{ background:none; color:black; padding:0; }
+header h1{ font-size:20pt; }
+main{ width:auto; max-width:none; margin:0; padding:0; border-radius:0; box-shadow:none; line-height:1.6; }
+mjx-container[display="true"]{ margin:0.5em 0 !important; }
+main h2{ color:black; font-size:14pt; break-after:avoid; }
+main h3, main h4{ break-after:avoid; }
+.eq, .tbl, li, figure, pre{ break-inside:avoid; }
+pre{ white-space:pre-wrap; font-size:9.5pt; }
+}
+</style>
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      tags: 'ams'
+    },
+    chtml: { unknownFamily: 'Arial, sans-serif' }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+
+<header>
+<h1>비정상 열전달: 열을 켠 순간부터 정상 상태까지</h1>
+<p>같은 문제, 세 가지 길 2탄 — FDM · FEM · FVM에 시간을 더하기</p>
+<p>Prof. See Jo Kim (김시조)</p>
+</header>
+
+<nav>
+<a href="https://seejokim.org/">Home</a>
+<a href="index.html">Numerical Analysis</a>
+<a href="https://github.com/seejokim1/NA_with_python">Python Codes</a>
+<a href="https://www.youtube.com/@SeeJo-Kim">YouTube</a>
+</nav>
+
+<main>
+
+<div class="video">
+<iframe src="https://www.youtube.com/embed/8eDp4QhSR8s" title="강의 영상: 비정상 열전달: 열을 켠 순간부터 정상 상태까지" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<p>영상 주소: <a href="https://www.youtube.com/watch?v=8eDp4QhSR8s" target="_blank" rel="noopener">https://www.youtube.com/watch?v=8eDp4QhSR8s</a> (공개일 2026-12-19, 21분 27초)</p>
+</div>
+
+<p>수치해석을 배우는 학부생을 위한 강의입니다. 영상은 Python Manim으로 만든 애니메이션이고, 내레이션은 AI 음성입니다.</p>
+<p>먼저 볼 강의: <a href="fdm-fem-fvm.html">같은 문제, 세 가지 길</a>(정상 상태, 1탄)<br>관련 장: <a href="ch9_상미분 방정식 (초기치문제).html">9장 상미분 방정식(초기치 문제)</a>, <a href="ch11_유한차분법(FDM).html">11장 유한차분법</a>, <a href="ch12_유한요소법 (Finite Element Method).html">12장 유한요소법</a><br>직접 해 보기: <a href="#app">비정상 열전달 실험실(앱)</a><br>더 깊이: <a href="#more">보충 S1~S9</a></p>
+
+<section>
+<h2>영상 목차</h2>
+<p>시간을 누르면 유튜브가 새 탭에서 그 장면부터 열립니다.</p>
+<ul class="toc">
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=0s" target="_blank" rel="noopener"><span class="t">0:00</span><span>서론: 열을 켠 순간부터 무슨 일이?</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=41s" target="_blank" rel="noopener"><span class="t">0:41</span><span>문제: 비정상 열전달 방정식 유도</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=128s" target="_blank" rel="noopener"><span class="t">2:08</span><span>이론해 ① 정상 해와 사라지는 부분</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=189s" target="_blank" rel="noopener"><span class="t">3:09</span><span>이론해 ② 사인 모드가 지수적으로 사라진다</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=272s" target="_blank" rel="noopener"><span class="t">4:32</span><span>핵심 아이디어: 공간 먼저, 시간은 나중에</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=331s" target="_blank" rel="noopener"><span class="t">5:31</span><span>FDM ① 공간 이산화</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=397s" target="_blank" rel="noopener"><span class="t">6:37</span><span>시간 이산화 ① 양해법(FTCS)</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=467s" target="_blank" rel="noopener"><span class="t">7:47</span><span>시간 이산화 ② 음해법 · 크랭크–니콜슨 · θ-방법</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=547s" target="_blank" rel="noopener"><span class="t">9:07</span><span>안정성: 왜 양해법은 폭발할까?</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=655s" target="_blank" rel="noopener"><span class="t">10:55</span><span>FEM ① 약형에 시간 항 더하기와 질량 행렬</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=741s" target="_blank" rel="noopener"><span class="t">12:21</span><span>FEM ② 시간 적분과 집중 질량</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=812s" target="_blank" rel="noopener"><span class="t">13:32</span><span>FVM: 셀에 쌓이는 열과 시간 적분</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=881s" target="_blank" rel="noopener"><span class="t">14:41</span><span>세 방법의 M · K · F 비교하기</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=927s" target="_blank" rel="noopener"><span class="t">15:27</span><span>파이썬 통합 코드</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=1013s" target="_blank" rel="noopener"><span class="t">16:53</span><span>결과 분석 ① 직선에서 포물선으로</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=1080s" target="_blank" rel="noopener"><span class="t">18:00</span><span>결과 분석 ② 안정성과 시간 정확도 실험</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=1142s" target="_blank" rel="noopener"><span class="t">19:02</span><span>2차원 · 3차원으로 확장할 때</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=8eDp4QhSR8s&amp;t=1217s" target="_blank" rel="noopener"><span class="t">20:17</span><span>결론</span></a></li>
+</ul>
+</section>
+
+<p><strong>표기:</strong> \(h\)와 \(\Delta x\)는 칸의 길이, \(\Delta t\)는 시간 간격, \(u_i^n\)은 \(i\)번째 점의 \(n\)번째 시각 온도, \(e \approx 2.718\)은 자연상수입니다.</p>
+
+<section>
+<h2>1&ensp;문제: 정상 방정식에 시간항 하나를 더한다</h2>
+<p>길이가 1인 막대에서 열이 납니다. <a href="fdm-fem-fvm.html">1탄</a>에서는 온도가 더 변하지 않는 정상 상태만 구했습니다. 이번에는 열을 켠 순간부터 온도가 변하는 과정을 구합니다.</p>
+<p><strong>1단계. 작은 조각에서 열의 균형을 봅니다.</strong> 길이 \(\Delta x\)인 조각에서 남는 열은 조각에 쌓여 온도를 올립니다.</p>
+<p>쌓이는 열 = 들어온 열 − 나간 열 + 생긴 열</p>
+<figure>
+<svg class="fig" viewBox="0 0 640 225" role="img" aria-label="막대의 작은 조각. 왼쪽에서 열이 들어오고 오른쪽으로 나가며, 안에서 열이 생긴다. 남는 열은 조각에 쌓인다.">
+<rect x="60" y="110" width="520" height="70" fill="#eef2f8" stroke="#8a94a6" stroke-width="1.5"/>
+<rect x="230" y="110" width="180" height="70" fill="#c2410c" fill-opacity=".16" stroke="#c2410c" stroke-width="2.5"/>
+<line x1="130" y1="145" x2="208" y2="145" stroke="#1865F2" stroke-width="4"/><polygon fill="#1865F2" points="222,145 208,153 208,137"/>
+<line x1="418" y1="145" x2="496" y2="145" stroke="#1865F2" stroke-width="4"/><polygon fill="#1865F2" points="510,145 496,153 496,137"/>
+<line x1="320" y1="60" x2="320" y2="90" stroke="#c2410c" stroke-width="4"/><polygon fill="#c2410c" points="320,104 312,90 328,90"/>
+<text x="320" y="48">생긴 열</text>
+<text x="145" y="98">들어온 열</text>
+<text x="495" y="98">나간 열</text>
+<text x="320" y="153" style="font-weight:bold;">쌓이는 열</text>
+<text x="230" y="210">x</text>
+<text x="410" y="210">x + Δx</text>
+<line x1="230" y1="180" x2="230" y2="190" stroke="#8a94a6" stroke-width="1.5"/>
+<line x1="410" y1="180" x2="410" y2="190" stroke="#8a94a6" stroke-width="1.5"/>
+</svg>
+<figcaption>조각 하나의 열 균형입니다. 들어온 열과 생긴 열이 나간 열보다 많으면, 남은 열이 쌓여 온도가 오릅니다.</figcaption>
+</figure>
+<p>밀도를 \(\rho\), 비열을 \(c\), 열의 흐름을 \(q\), 단위 길이에서 생기는 열을 \(Q\)라고 하면 다음과 같습니다.</p>
+<div class="eq">
+\[
+  \rho c\,\Delta x\,\frac{\partial u}{\partial t} = q(x)-q(x+\Delta x)+Q\,\Delta x
+\]
+</div>
+<p><strong>2단계. \(\Delta x\)로 나누고 0으로 보냅니다.</strong> 앞의 두 항은 미분의 정의에 따라 \(-\dfrac{\partial q}{\partial x}\)가 됩니다.</p>
+<div class="eq">
+\[
+  \rho c\,\frac{\partial u}{\partial t} = -\frac{\partial q}{\partial x}+Q
+\]
+</div>
+<p><strong>3단계. 푸리에 법칙 \(q=-k\,\dfrac{\partial u}{\partial x}\)를 넣고 \(\rho c\)로 나눕니다.</strong></p>
+<div class="eq">
+\begin{equation}\label{eq:gov}
+  \begin{gathered}
+  \frac{\partial u}{\partial t} = \alpha\,\frac{\partial^2 u}{\partial x^2}+\varepsilon \\[4pt]
+  \alpha=\frac{k}{\rho c},\qquad \varepsilon=\frac{Q}{\rho c}
+  \end{gathered}
+\end{equation}
+</div>
+<p>\(\alpha\)는 <strong>열확산 계수</strong>입니다. 클수록 열이 빨리 퍼집니다. 시간 변화가 0이면 1탄의 정상 방정식으로 돌아갑니다. 1탄에서는 \(k\)로 나누어 \(\varepsilon = Q/k\)였습니다. 이 예제처럼 \(\alpha = 1\)이면 둘이 같습니다.</p>
+<p><strong>예제:</strong> \(\alpha=\varepsilon=1\), \(u(0,t)=1\), \(u(1,t)=e\)이고, 처음 온도는 직선 \(u(x,0)=1+(e-1)x\)입니다. \(t=0\)에 열원을 켭니다.</p>
+
+<h3>경계 조건과 초기 조건</h3>
+<p>이 부분은 영상보다 자세히 풀어 썼습니다. 방정식만으로는 답이 하나로 정해지지 않습니다. 조건이 세 개 더 필요합니다.</p>
+<ul>
+<li>공간으로 두 번 미분하므로 적분 상수가 2개입니다. 그래서 <strong>경계 조건</strong>이 양 끝에 하나씩, 모두 2개 필요합니다.</li>
+<li>시간으로 한 번 미분하므로 <strong>초기 조건</strong>이 1개 필요합니다. 처음 온도의 분포 전체를 줍니다.</li>
+<li>정상 문제(1탄)에는 초기 조건이 없었습니다. 시간이 없기 때문입니다.</li>
+</ul>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">조건</th><th scope="col">영상의 값</th><th scope="col">뜻</th></tr></thead>
+<tbody>
+<tr><th scope="row">왼쪽 경계 조건</th><td>\(u(0,t) = 1\)</td><td>모든 시각에 왼쪽 끝을 온도 1로 붙잡아 둔다</td></tr>
+<tr><th scope="row">오른쪽 경계 조건</th><td>\(u(1,t) = e\)</td><td>모든 시각에 오른쪽 끝을 온도 \(e\)로 붙잡아 둔다</td></tr>
+<tr><th scope="row">초기 조건</th><td>\(u(x,0) = 1 + (e - 1)x\)</td><td>열원을 켜기 전의 정상 상태(직선)에서 출발한다</td></tr>
+</tbody>
+</table>
+</div>
+<p>처음 직선은 \(x=0\)에서 1, \(x=1\)에서 \(e\)이므로 두 경계 조건과 어긋나지 않습니다. 그래서 계산이 매끈하게 시작합니다. 다른 종류의 경계 조건은 <a href="#s7">보충&nbsp;S7</a>에서, 처음 온도와 경계 조건이 어긋날 때의 이야기는 <a href="#s8">보충&nbsp;S8</a>에서 다룹니다.</p>
+</section>
+
+<section>
+<h2>2&ensp;이론해: 남는 부분 + 사라지는 부분</h2>
+<p><strong>1단계. 온도를 정상 해와 나머지로 나눕니다.</strong> \(u = u_s(x) + w(x,t)\)로 놓습니다. \(u_s\)는 끝까지 남는 부분, \(w\)는 사라지는 부분입니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:steady}
+  u_s(x) = 1+(e-1)x+\frac{x(1-x)}{2}
+\end{equation}
+</div>
+<p>두 번 미분하면 \(u_s''=-1\)이라 정상 방정식 \(0=u_s''+\varepsilon\)을 만족하고, 양 끝의 온도도 1과 \(e\)로 맞습니다.</p>
+<p><strong>2단계. 방정식에 넣습니다.</strong> 열원은 \(u_s\)가 맡으므로 \(w\)의 식에서는 열원이 사라지고 양 끝도 0이 됩니다. 처음 모양은 \(w(x,0)=u(x,0)-u_s(x)\)입니다.</p>
+<div class="eq">
+\[
+  \begin{gathered}
+  \frac{\partial w}{\partial t}=\frac{\partial^2 w}{\partial x^2},\qquad w(0,t)=w(1,t)=0 \\[4pt]
+  w(x,0)=-\frac{x(1-x)}{2}
+  \end{gathered}
+\]
+</div>
+<p><strong>3단계. 변수 분리를 합니다.</strong> 위치 함수 \(\sin(n\pi x)\)와 시간 함수 \(e^{-n^2\pi^2t}\)의 곱은 위 식을 만족합니다. 시간으로 한 번 미분해도, 위치로 두 번 미분해도 \(-n^2\pi^2\)이 곱해지기 때문입니다. 이런 곱 하나를 <strong>모드</strong>라고 합니다. 모드를 더해 처음 모양을 맞추면 이론해가 됩니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:exact}
+  \begin{aligned}
+  u(x,t)&amp;=u_s(x) \\
+  &amp;-\sum_{n=1,3,5,\dots}\frac{4}{(n\pi)^3}\sin(n\pi x)\,e^{-n^2\pi^2t}
+  \end{aligned}
+\end{equation}
+</div>
+<ul>
+<li><strong>계수:</strong> \(n=1\)은 −0.1290, \(n=3\)은 −0.0048입니다. 첫 모드가 거의 전부입니다. 계수를 구하는 과정은 <a href="#s1">보충&nbsp;S1</a>에 있습니다.</li>
+<li><strong>빠르기:</strong> 세 번째 모드는 9배, 다섯 번째 모드는 25배 빨리 사라집니다.</li>
+<li><strong>시간 상수:</strong> \(1/\pi^2 \approx 0.1\)입니다. 0.1이 지날 때마다 남은 차이가 약 \(1/e \approx 0.37\)배가 됩니다.</li>
+</ul>
+<div class="tbl many">
+<table>
+<thead><tr><th scope="col">\(t\)</th><th scope="col">0</th><th scope="col">0.05</th><th scope="col">0.1</th><th scope="col">0.2</th><th scope="col">0.5</th><th scope="col">정상</th></tr></thead>
+<tbody>
+<tr><th scope="row">가운데 온도 \(u(0.5, t)\)</th><td class="num">1.8591</td><td class="num">1.9054</td><td class="num">1.9361</td><td class="num">1.9662</td><td class="num">1.9832</td><td class="num">1.9841</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<svg class="fig" viewBox="0 0 640 330" role="img" aria-label="처음 직선을 뺀 온도. t가 0에서 0.05, 0.1, 0.2로 커지면서 0에서 정상 상태의 포물선으로 부푼다. 정상 상태의 가운데 높이는 0.125이다.">
+<text x="80" y="30" style="text-anchor:start;font-size:20px;">부푼 높이  u(x, t) − u(x, 0)</text>
+<line x1="80" y1="270" x2="520" y2="270" stroke="#e3e7ef" stroke-width="1.5"/><text x="70" y="277" style="text-anchor:end;font-size:19px;">0</text>
+<line x1="80" y1="193.2" x2="520" y2="193.2" stroke="#e3e7ef" stroke-width="1.5"/><text x="70" y="200.2" style="text-anchor:end;font-size:19px;">0.05</text>
+<line x1="80" y1="116.4" x2="520" y2="116.4" stroke="#e3e7ef" stroke-width="1.5"/><text x="70" y="123.4" style="text-anchor:end;font-size:19px;">0.1</text>
+<text x="80" y="298" style="font-size:19px;">0</text>
+<text x="190" y="298" style="font-size:19px;">0.25</text>
+<text x="300" y="298" style="font-size:19px;">0.5</text>
+<text x="410" y="298" style="font-size:19px;">0.75</text>
+<text x="520" y="298" style="font-size:19px;">1</text>
+<text x="520" y="324" style="text-anchor:end;font-size:19px;">위치 x</text>
+<polyline points="80,270 87.3,263.8 94.7,257.9 102,252.5 109.3,247.4 116.7,242.7 124,238.3 131.3,234.3 138.7,230.5 146,227.1 153.3,223.9 160.7,221 168,218.3 175.3,215.9 182.7,213.6 190,211.6 197.3,209.8 204.7,208.1 212,206.6 219.3,205.3 226.7,204.1 234,203.1 241.3,202.2 248.7,201.4 256,200.7 263.3,200.1 270.7,199.7 278,199.3 285.3,199.1 292.7,198.9 300,198.9 307.3,198.9 314.7,199.1 322,199.3 329.3,199.7 336.7,200.1 344,200.7 351.3,201.4 358.7,202.2 366,203.1 373.3,204.1 380.7,205.3 388,206.6 395.3,208.1 402.7,209.8 410,211.6 417.3,213.6 424.7,215.9 432,218.3 439.3,221 446.7,223.9 454,227.1 461.3,230.5 468.7,234.3 476,238.3 483.3,242.7 490.7,247.4 498,252.5 505.3,257.9 512.7,263.8 520,270" fill="none" stroke="#93b8fa" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="80,270 87.3,261.3 94.7,253 102,245.1 109.3,237.6 116.7,230.5 124,223.7 131.3,217.3 138.7,211.3 146,205.6 153.3,200.3 160.7,195.3 168,190.5 175.3,186.1 182.7,182 190,178.2 197.3,174.7 204.7,171.5 212,168.5 219.3,165.8 226.7,163.3 234,161.1 241.3,159.1 248.7,157.4 256,155.9 263.3,154.7 270.7,153.7 278,152.9 285.3,152.3 292.7,152 300,151.9 307.3,152 314.7,152.3 322,152.9 329.3,153.7 336.7,154.7 344,155.9 351.3,157.4 358.7,159.1 366,161.1 373.3,163.3 380.7,165.8 388,168.5 395.3,171.5 402.7,174.7 410,178.2 417.3,182 424.7,186.1 432,190.5 439.3,195.3 446.7,200.3 454,205.6 461.3,211.3 468.7,217.3 476,223.7 483.3,230.5 490.7,237.6 498,245.1 505.3,253 512.7,261.3 520,270" fill="none" stroke="#4f8bf5" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="80,270 87.3,258.9 94.7,248.1 102,237.8 109.3,227.9 116.7,218.5 124,209.4 131.3,200.7 138.7,192.5 146,184.6 153.3,177.1 160.7,170 168,163.3 175.3,157 182.7,151.1 190,145.5 197.3,140.3 204.7,135.5 212,131 219.3,126.9 226.7,123.2 234,119.8 241.3,116.8 248.7,114.2 256,111.9 263.3,110 270.7,108.4 278,107.1 285.3,106.3 292.7,105.7 300,105.6 307.3,105.7 314.7,106.3 322,107.1 329.3,108.4 336.7,110 344,111.9 351.3,114.2 358.7,116.8 366,119.8 373.3,123.2 380.7,126.9 388,131 395.3,135.5 402.7,140.3 410,145.5 417.3,151.1 424.7,157 432,163.3 439.3,170 446.7,177.1 454,184.6 461.3,192.5 468.7,200.7 476,209.4 483.3,218.5 490.7,227.9 498,237.8 505.3,248.1 512.7,258.9 520,270" fill="none" stroke="#1865F2" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="80,270 87.3,257.4 94.7,245.3 102,233.5 109.3,222.2 116.7,211.3 124,200.9 131.3,190.9 138.7,181.3 146,172.1 153.3,163.4 160.7,155 168,147.1 175.3,139.7 182.7,132.6 190,126 197.3,119.8 204.7,114.1 212,108.7 219.3,103.8 226.7,99.4 234,95.3 241.3,91.7 248.7,88.5 256,85.7 263.3,83.4 270.7,81.4 278,80 285.3,78.9 292.7,78.2 300,78 307.3,78.2 314.7,78.9 322,80 329.3,81.4 336.7,83.4 344,85.7 351.3,88.5 358.7,91.7 366,95.3 373.3,99.4 380.7,103.8 388,108.8 395.3,114.1 402.7,119.8 410,126 417.3,132.6 424.7,139.7 432,147.1 439.3,155 446.7,163.4 454,172.1 461.3,181.3 468.7,190.9 476,200.9 483.3,211.3 490.7,222.2 498,233.5 505.3,245.3 512.7,257.4 520,270" fill="none" stroke="#0b3a99" stroke-width="3" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polyline points="80,270 520,270" fill="none" stroke="#333" stroke-width="3" stroke-linejoin="round"/>
+<line x1="344" y1="85.7" x2="532" y2="62" stroke="#8a94a6" stroke-width="1"/>
+<circle cx="344" cy="85.7" r="3.5" fill="#8a94a6" stroke="none" stroke-width="0"/>
+<text x="538" y="69" style="text-anchor:start;font-size:20px;">정상</text>
+<line x1="370.4" y1="121.8" x2="532" y2="100" stroke="#8a94a6" stroke-width="1"/>
+<circle cx="370.4" cy="121.8" r="3.5" fill="#8a94a6" stroke="none" stroke-width="0"/>
+<text x="538" y="107" style="text-anchor:start;font-size:20px;">t = 0.2</text>
+<line x1="405.6" y1="176.1" x2="532" y2="138" stroke="#8a94a6" stroke-width="1"/>
+<circle cx="405.6" cy="176.1" r="3.5" fill="#8a94a6" stroke="none" stroke-width="0"/>
+<text x="538" y="145" style="text-anchor:start;font-size:20px;">t = 0.1</text>
+<line x1="440.8" y1="221.6" x2="532" y2="176" stroke="#8a94a6" stroke-width="1"/>
+<circle cx="440.8" cy="221.6" r="3.5" fill="#8a94a6" stroke="none" stroke-width="0"/>
+<text x="538" y="183" style="text-anchor:start;font-size:20px;">t = 0.05</text>
+<text x="538" y="277" style="text-anchor:start;font-size:20px;">t = 0</text>
+</svg>
+<figcaption>온도에서 처음 직선을 뺀 값입니다. 평평한 선에서 출발해 정상 상태의 포물선으로 부풉니다. 처음에는 빨리, 나중에는 천천히 변합니다.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>3&ensp;핵심 아이디어: 공간 먼저, 시간은 나중에</h2>
+<p>공간만 이산화하면 절점의 온도가 시간의 함수가 됩니다. 그러면 편미분 방정식 하나가 연립 상미분 방정식으로 바뀝니다. 이것을 <strong>선의 방법</strong>이라고 합니다. 시간 쪽은 <a href="ch9_상미분 방정식 (초기치문제).html">9장의 초기치 문제</a>와 같습니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:semi}
+  M\frac{d\mathbf u}{dt}+K\mathbf u=\mathbf F
+\end{equation}
+</div>
+<ul>
+<li>\(M\)은 열을 저장하는 능력을 나타내는 <strong>질량 행렬</strong>입니다.</li>
+<li>\(K\)는 1탄의 −1, 2, −1 행렬입니다.</li>
+<li>\(\mathbf F\)는 열원과 경계 항입니다.</li>
+</ul>
+<p>정상 상태에서는 시간 변화가 0이므로 \(K\mathbf u=\mathbf F\)로 돌아갑니다. 세 방법의 차이는 주로 \(M\)에 있습니다.</p>
+</section>
+
+<section>
+<h2>4&ensp;FDM과 세 가지 시간 방법</h2>
+<p>공간의 이계 미분을 이웃한 점의 차이로 바꾸면, 안쪽 절점마다 다음 식이 됩니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:fdm}
+  \frac{du_i}{dt}=\frac{\alpha}{h^2}(u_{i-1}-2u_i+u_{i+1})+\varepsilon
+\end{equation}
+</div>
+<p>시간 미분 앞에 다른 절점의 값이 섞이지 않으므로 \(M=I\)(단위 행렬)입니다. 이제 시간 미분을 \(\dfrac{u_i^{n+1}-u_i^n}{\Delta t}\)으로 바꾸고 양변에 \(\Delta t\)를 곱합니다. 이때 자주 나오는 묶음을 \(r=\alpha\Delta t/h^2\)이라고 합니다. 오른쪽을 어느 시각으로 계산하느냐에 따라 방법이 갈립니다.</p>
+<figure>
+<svg class="fig" viewBox="0 0 640 200" role="img" aria-label="세 시간 방법의 점 그림. 양해법은 지금 시각의 세 점과 다음 시각의 한 점, 음해법은 지금 한 점과 다음 세 점, 크랭크–니콜슨은 두 시각의 세 점씩을 쓴다.">
+<text x="130" y="34" style="font-weight:bold;">양해법</text>
+<line x1="54" y1="150" x2="206" y2="150" stroke="#e3e7ef" stroke-width="2"/>
+<line x1="54" y1="80" x2="206" y2="80" stroke="#e3e7ef" stroke-width="2"/>
+<line x1="130" y1="150" x2="130" y2="80" stroke="#8a94a6" stroke-width="2.5"/>
+<line x1="72" y1="150" x2="188" y2="150" stroke="#8a94a6" stroke-width="2.5"/>
+<circle cx="72" cy="150" r="9" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="72" cy="80" r="6" fill="#fff" stroke="#b8c0cd" stroke-width="2"/>
+<circle cx="130" cy="150" r="9" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="130" cy="80" r="9" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="188" cy="150" r="9" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="188" cy="80" r="6" fill="#fff" stroke="#b8c0cd" stroke-width="2"/>
+<text x="72" y="186" style="font-size:18px;">i−1</text>
+<text x="130" y="186" style="font-size:18px;">i</text>
+<text x="188" y="186" style="font-size:18px;">i+1</text>
+<text x="330" y="34" style="font-weight:bold;">음해법</text>
+<line x1="254" y1="150" x2="406" y2="150" stroke="#e3e7ef" stroke-width="2"/>
+<line x1="254" y1="80" x2="406" y2="80" stroke="#e3e7ef" stroke-width="2"/>
+<line x1="330" y1="150" x2="330" y2="80" stroke="#8a94a6" stroke-width="2.5"/>
+<line x1="272" y1="80" x2="388" y2="80" stroke="#8a94a6" stroke-width="2.5"/>
+<circle cx="272" cy="150" r="6" fill="#fff" stroke="#b8c0cd" stroke-width="2"/>
+<circle cx="272" cy="80" r="9" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="330" cy="150" r="9" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="330" cy="80" r="9" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="388" cy="150" r="6" fill="#fff" stroke="#b8c0cd" stroke-width="2"/>
+<circle cx="388" cy="80" r="9" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<text x="272" y="186" style="font-size:18px;">i−1</text>
+<text x="330" y="186" style="font-size:18px;">i</text>
+<text x="388" y="186" style="font-size:18px;">i+1</text>
+<text x="530" y="34" style="font-weight:bold;">크랭크–니콜슨</text>
+<line x1="454" y1="150" x2="606" y2="150" stroke="#e3e7ef" stroke-width="2"/>
+<line x1="454" y1="80" x2="606" y2="80" stroke="#e3e7ef" stroke-width="2"/>
+<line x1="530" y1="150" x2="530" y2="80" stroke="#8a94a6" stroke-width="2.5"/>
+<line x1="472" y1="150" x2="588" y2="150" stroke="#8a94a6" stroke-width="2.5"/>
+<line x1="472" y1="80" x2="588" y2="80" stroke="#8a94a6" stroke-width="2.5"/>
+<circle cx="472" cy="150" r="9" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="472" cy="80" r="9" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="530" cy="150" r="9" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="530" cy="80" r="9" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="588" cy="150" r="9" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="588" cy="80" r="9" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<text x="472" y="186" style="font-size:18px;">i−1</text>
+<text x="530" y="186" style="font-size:18px;">i</text>
+<text x="588" y="186" style="font-size:18px;">i+1</text>
+<text x="24" y="87" style="font-size:18px;">n+1</text>
+<text x="24" y="157" style="font-size:18px;">n</text>
+</svg>
+<figcaption>세 시간 방법이 쓰는 점입니다. 아래 줄은 지금 시각, 위 줄은 다음 시각입니다. 속이 찬 점이 식에 들어가고, 주황색 점이 구하려는 온도입니다.</figcaption>
+</figure>
+
+<h3>양해법(FTCS)</h3>
+<p>오른쪽을 <strong>지금 시각</strong>으로 계산합니다. 행렬을 풀지 않습니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:ftcs}
+  u_i^{n+1}=u_i^n+r\,(u_{i-1}^n-2u_i^n+u_{i+1}^n)+\varepsilon\Delta t
+\end{equation}
+</div>
+
+<h3>음해법(BTCS)</h3>
+<p>오른쪽을 <strong>다음 시각</strong>으로 계산합니다. 모르는 값 셋을 왼쪽으로 모으면, 걸음마다 3중 대각 행렬을 풀게 됩니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:btcs}
+  \begin{gathered}
+  -r\,u_{i-1}^{n+1}+(1+2r)\,u_i^{n+1}-r\,u_{i+1}^{n+1} \\
+  =u_i^n+\varepsilon\Delta t
+  \end{gathered}
+\end{equation}
+</div>
+
+<h3>크랭크–니콜슨</h3>
+<p>지금과 다음 시각을 <strong>반씩 평균</strong>합니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:cn}
+  \begin{gathered}
+  -\tfrac r2u_{i-1}^{n+1}+(1+r)u_i^{n+1}-\tfrac r2u_{i+1}^{n+1} \\
+  =\tfrac r2u_{i-1}^{n}+(1-r)u_i^{n}+\tfrac r2u_{i+1}^{n}+\varepsilon\Delta t
+  \end{gathered}
+\end{equation}
+</div>
+
+<h3>하나로 묶은 θ-방법</h3>
+<p>세 가지를 하나로 묶은 것이 <strong>θ-방법</strong>입니다. \(\theta=0\)이면 양해법, \(\theta=1\)이면 음해법, \(\theta=1/2\)이면 크랭크–니콜슨입니다.</p>
+<p><strong>1단계.</strong> 식&nbsp;\eqref{eq:semi}의 \(K\mathbf u\)를 다음 시각과 지금 시각의 가중 평균으로 씁니다.</p>
+<div class="eq">
+\[
+  M\,\frac{\mathbf u^{n+1}-\mathbf u^n}{\Delta t}+K\bigl(\theta\,\mathbf u^{n+1}+(1-\theta)\,\mathbf u^n\bigr)=\mathbf F
+\]
+</div>
+<p><strong>2단계.</strong> \(\Delta t\)를 곱하고, 모르는 \(\mathbf u^{n+1}\)을 왼쪽으로 모읍니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:theta}
+  \begin{aligned}
+  &amp;(M+\theta\Delta tK)\,\mathbf u^{n+1} \\
+  &amp;\quad=\bigl(M-(1-\theta)\Delta tK\bigr)\mathbf u^n+\Delta t\,\mathbf F
+  \end{aligned}
+\end{equation}
+</div>
+<div class="tbl">
+<table>
+<thead><tr><td></td><th scope="col">양해법</th><th scope="col">음해법</th><th scope="col">크랭크–니콜슨</th></tr></thead>
+<tbody>
+<tr><th scope="row">시간 정확도</th><td>1차</td><td>1차</td><td>2차</td></tr>
+<tr><th scope="row">안정 조건</th><td>\(r \le 1/2\)</td><td>없음</td><td>없음</td></tr>
+<tr><th scope="row">걸음마다 행렬 풀이</th><td>없음(\(M\)이 대각일 때)</td><td>있음</td><td>있음</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>5&ensp;안정성: 양해법은 왜 폭발할까</h2>
+<p>양해법 식&nbsp;\eqref{eq:ftcs}에서 \(u_i^n\)끼리 모으면 세 값의 가중 평균이 됩니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:weights}
+  \begin{aligned}
+  u_i^{n+1}&amp;=r\,u_{i-1}^n+(1-2r)\,u_i^n \\
+  &amp;\quad{}+r\,u_{i+1}^n+\varepsilon\Delta t
+  \end{aligned}
+\end{equation}
+</div>
+<p>\(r\)이 1/2보다 크면 가운데 가중치 \(1-2r\)이 음수가 됩니다. 높은 값은 낮게, 낮은 값은 높게 뒤집혀 지그재그가 커집니다.</p>
+<p>폰 노이만 분석으로 한 걸음마다 파동이 몇 배가 되는지(<strong>증폭률</strong> \(G\)) 구하면 다음과 같습니다. 유도는 <a href="#s2">보충&nbsp;S2</a>에 있습니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:gain}
+  G=1-4r\sin^2\frac{kh}{2}
+\end{equation}
+</div>
+<p>\(|G|\le 1\)이려면 \(r \le 1/2\)입니다. \(h=0.1\)이면 \(\Delta t \le 0.005\)입니다. \(h\)를 반으로 줄이면 \(\Delta t\)는 1/4로 줄어야 합니다.</p>
+<figure>
+<svg class="fig" viewBox="0 0 640 318" role="img" aria-label="FDM 양해법의 t = 0.33 온도. r = 0.5이면 계산값이 이론해 위에 놓이고, r = 0.55이면 지그재그로 벗어난다.">
+<text x="187" y="28" style="font-weight:bold;">r = 0.5</text>
+<line x1="62" y1="260" x2="312" y2="260" stroke="#e3e7ef" stroke-width="1.5"/><text x="52" y="267" style="text-anchor:end;font-size:19px;">1</text>
+<line x1="62" y1="160" x2="312" y2="160" stroke="#e3e7ef" stroke-width="1.5"/><text x="52" y="167" style="text-anchor:end;font-size:19px;">2</text>
+<line x1="62" y1="60" x2="312" y2="60" stroke="#e3e7ef" stroke-width="1.5"/><text x="52" y="67" style="text-anchor:end;font-size:19px;">3</text>
+<text x="62" y="288" style="font-size:19px;">0</text>
+<text x="187" y="288" style="font-size:19px;">0.5</text>
+<text x="312" y="288" style="font-size:19px;">1</text>
+<text x="312" y="314" style="text-anchor:end;font-size:19px;">위치 x</text>
+<polyline points="62,260 66.2,256.3 70.3,252.7 74.5,249.1 78.7,245.5 82.8,242 87,238.5 91.2,235 95.3,231.5 99.5,228.1 103.7,224.7 107.8,221.3 112,217.9 116.2,214.6 120.3,211.3 124.5,208 128.7,204.8 132.8,201.5 137,198.4 141.2,195.2 145.3,192 149.5,188.9 153.7,185.8 157.8,182.8 162,179.7 166.2,176.7 170.3,173.7 174.5,170.8 178.7,167.9 182.8,165 187,162.1 191.2,159.2 195.3,156.4 199.5,153.6 203.7,150.8 207.8,148.1 212,145.4 216.2,142.7 220.3,140 224.5,137.4 228.7,134.8 232.8,132.2 237,129.6 241.2,127.1 245.3,124.6 249.5,122.1 253.7,119.7 257.8,117.2 262,114.8 266.2,112.5 270.3,110.1 274.5,107.8 278.7,105.5 282.8,103.2 287,101 291.2,98.8 295.3,96.6 299.5,94.5 303.7,92.3 307.8,90.2 312,88.2" fill="none" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="62,260 87,238.5 112,217.9 137,198.3 162,179.7 187,162.1 212,145.3 237,129.6 262,114.8 287,101 312,88.2" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="62" cy="260" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="87" cy="238.5" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="112" cy="217.9" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="137" cy="198.3" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="162" cy="179.7" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="187" cy="162.1" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="212" cy="145.3" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="237" cy="129.6" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="262" cy="114.8" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="287" cy="101" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="312" cy="88.2" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<text x="497" y="28" style="font-weight:bold;">r = 0.55</text>
+<line x1="372" y1="260" x2="622" y2="260" stroke="#e3e7ef" stroke-width="1.5"/><text x="362" y="267" style="text-anchor:end;font-size:19px;">1</text>
+<line x1="372" y1="160" x2="622" y2="160" stroke="#e3e7ef" stroke-width="1.5"/><text x="362" y="167" style="text-anchor:end;font-size:19px;">2</text>
+<line x1="372" y1="60" x2="622" y2="60" stroke="#e3e7ef" stroke-width="1.5"/><text x="362" y="67" style="text-anchor:end;font-size:19px;">3</text>
+<text x="372" y="288" style="font-size:19px;">0</text>
+<text x="497" y="288" style="font-size:19px;">0.5</text>
+<text x="622" y="288" style="font-size:19px;">1</text>
+<text x="622" y="314" style="text-anchor:end;font-size:19px;">위치 x</text>
+<polyline points="372,260 376.2,256.3 380.3,252.7 384.5,249.1 388.7,245.5 392.8,242 397,238.5 401.2,235 405.3,231.5 409.5,228.1 413.7,224.7 417.8,221.3 422,217.9 426.2,214.6 430.3,211.3 434.5,208 438.7,204.8 442.8,201.5 447,198.4 451.2,195.2 455.3,192 459.5,188.9 463.7,185.8 467.8,182.8 472,179.7 476.2,176.7 480.3,173.7 484.5,170.8 488.7,167.9 492.8,165 497,162.1 501.2,159.2 505.3,156.4 509.5,153.6 513.7,150.8 517.8,148.1 522,145.4 526.2,142.7 530.3,140 534.5,137.4 538.7,134.8 542.8,132.2 547,129.6 551.2,127.1 555.3,124.6 559.5,122.1 563.7,119.7 567.8,117.2 572,114.8 576.2,112.5 580.3,110.1 584.5,107.8 588.7,105.5 592.8,103.2 597,101 601.2,98.8 605.3,96.6 609.5,94.5 613.7,92.3 617.8,90.2 622,88.2" fill="none" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="372,260 397,247.5 422,200.8 447,221.9 472,152 497,191.2 522,117.7 547,153.2 572,97.7 597,110 622,88.2" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="372" cy="260" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="397" cy="247.5" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="422" cy="200.8" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="447" cy="221.9" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="472" cy="152" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="497" cy="191.2" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="522" cy="117.7" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="547" cy="153.2" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="572" cy="97.7" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="597" cy="110" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="622" cy="88.2" r="5.5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<text x="62" y="28" style="text-anchor:start;font-size:19px;">온도 u</text>
+</svg>
+<figcaption>FDM 양해법으로 \(N=10\), \(t=0.33\)까지 계산한 결과입니다. 점은 계산값, 검은 선은 이론해입니다. \(r\)이 0.05만 커져도 지그재그가 자랍니다.</figcaption>
+</figure>
+<p>FDM 양해법, \(N=10\), \(t=0.5\)의 최대 오차는 다음과 같습니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">\(r\)</th><th scope="col">0.4</th><th scope="col">0.5</th><th scope="col">0.55</th><th scope="col">0.6</th></tr></thead>
+<tbody>
+<tr><th scope="row">최대 오차</th><td class="num">5.2 × 10⁻⁵</td><td class="num">7.4 × 10⁻⁵</td><td class="num">20</td><td class="num">3.1 × 10⁶</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>6&ensp;FEM: 질량 행렬이 생긴다</h2>
+<p><strong>1단계. 약형을 만듭니다.</strong> 시험 함수 \(w\)를 곱해 적분하고, 확산항을 부분 적분합니다. \(w\)는 양 끝에서 0이므로 경계 항은 없어집니다. 1탄의 약형에 시간항만 더해집니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:weak}
+  \begin{gathered}
+  \int_0^1 w\,\frac{\partial u}{\partial t}\,dx+\alpha\int_0^1w'u'\,dx \\
+  =\int_0^1w\,\varepsilon\,dx
+  \end{gathered}
+\end{equation}
+</div>
+<p><strong>2단계. 모자 함수를 넣습니다.</strong> \(u\approx\sum_j u_j(t)\,\varphi_j(x)\), \(w=\varphi_i\)를 넣으면 시간항에서 질량 행렬이 나옵니다.</p>
+<div class="eq">
+\[
+  M_{ij}=\int_0^1\varphi_i\varphi_j\,dx
+\]
+</div>
+<p><strong>3단계. 요소 하나에서 적분합니다.</strong> 요소 안의 위치를 \(s=0\sim1\)로 놓으면 두 모자 함수는 \(1-s\)와 \(s\)이고, \(dx=h\,ds\)입니다.</p>
+<div class="eq">
+\[
+  \begin{gathered}
+  h\int_0^1(1-s)^2ds=\frac h3,\qquad h\int_0^1 s(1-s)\,ds=\frac h6 \\[4pt]
+  \Rightarrow\; M^e=\frac h6\begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix}
+  \end{gathered}
+\]
+</div>
+<p><strong>4단계. 조립합니다.</strong> 안쪽 절점은 두 요소가 함께 쓰므로 대각은 \(2+2=4\)가 됩니다. 안쪽 행은 \((h/6)(1,\,4,\,1)\)입니다. 이것이 <strong>일관 질량 행렬</strong>입니다. 대각 행렬이 아니므로 양해법이어도 행렬을 풀어야 합니다.</p>
+<p><strong>집중 질량:</strong> 각 행의 합 \((1+4+1)h/6=h\)를 대각선에 모읍니다. 그러면 \(M=hI\)가 되고, 식을 \(h\)로 나누면 FDM과 같습니다.</p>
+<figure>
+<svg class="fig" viewBox="0 0 640 240" role="img" aria-label="질량 행렬의 안쪽 행. 일관 질량은 이웃까지 h/6, 4h/6, h/6으로 나뉘고, 집중 질량은 가운데 절점에 h가 모인다.">
+<text x="165" y="28" style="font-weight:bold;">일관 질량</text>
+<line x1="40" y1="200" x2="290" y2="200" stroke="#8a94a6" stroke-width="2"/>
+<path d="M65 200V184q0 -4 4 -4h32q4 0 4 4V200z" fill="#15803d"/>
+<text x="85" y="170" style="font-size:20px;">h/6</text>
+<text x="85" y="228" style="font-size:19px;">i−1</text>
+<path d="M145 200V124q0 -4 4 -4h32q4 0 4 4V200z" fill="#15803d"/>
+<text x="165" y="110" style="font-size:20px;">4h/6</text>
+<text x="165" y="228" style="font-size:19px;">i</text>
+<path d="M225 200V184q0 -4 4 -4h32q4 0 4 4V200z" fill="#15803d"/>
+<text x="245" y="170" style="font-size:20px;">h/6</text>
+<text x="245" y="228" style="font-size:19px;">i+1</text>
+<text x="475" y="28" style="font-weight:bold;">집중 질량</text>
+<line x1="350" y1="200" x2="600" y2="200" stroke="#8a94a6" stroke-width="2"/>
+<text x="395" y="190" style="font-size:20px;">0</text>
+<text x="395" y="228" style="font-size:19px;">i−1</text>
+<path d="M455 200V84q0 -4 4 -4h32q4 0 4 4V200z" fill="#15803d"/>
+<text x="475" y="70" style="font-size:20px;">h</text>
+<text x="475" y="228" style="font-size:19px;">i</text>
+<text x="555" y="190" style="font-size:20px;">0</text>
+<text x="555" y="228" style="font-size:19px;">i+1</text>
+<line x1="297" y1="130" x2="329" y2="130" stroke="#8a94a6" stroke-width="3"/><polygon fill="#8a94a6" points="343,130 329,138 329,122"/>
+</svg>
+<figcaption>일관 질량은 열을 저장하는 몫을 이웃 절점과 나누고, 집중 질량은 한 절점에 모읍니다. 합은 둘 다 \(h\)입니다.</figcaption>
+</figure>
+<p><strong>안정 조건:</strong> 집중 질량은 \(r \le 1/2\), 일관 질량은 \(r \le 1/6\)입니다. 일관 질량 양해법, \(N=10\), \(t=0.5\)의 최대 오차는 \(r=0.16\)에서 7.2 × 10⁻⁵, \(r=0.2\)에서 3.7 × 10¹⁸입니다. 그래서 일관 질량은 보통 음해법이나 크랭크–니콜슨과 함께 씁니다.</p>
+</section>
+
+<section>
+<h2>7&ensp;FVM: 셀에 쌓이는 열</h2>
+<p><strong>1단계. 셀 하나에서 적분합니다.</strong> 셀의 온도를 \(u_P\)라고 하면, 쌓이는 열은 두 면의 기울기 차이와 열원으로 정해집니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:fvm}
+  \begin{aligned}
+  \Delta x\,\frac{du_P}{dt}&amp;=\alpha\left(u'_{\text{오른쪽 면}}-u'_{\text{왼쪽 면}}\right) \\
+  &amp;\quad{}+\varepsilon\,\Delta x
+  \end{aligned}
+\end{equation}
+</div>
+<p><strong>2단계. 면의 기울기를 이웃 셀의 차이로 바꿉니다.</strong> 안쪽 면의 기울기는 (두 셀의 온도 차이)/\(\Delta x\)입니다. 시간 미분 앞에는 자기 셀의 \(\Delta x\)만 있으므로 \(M=\Delta x\cdot I\)입니다.</p>
+<p><strong>3단계. 벽 옆 셀은 따로 봅니다.</strong> 셀 중심에서 벽까지는 반 칸이라 벽 쪽 기울기를 \(\Delta x/2\)로 나눕니다. 안쪽 면에서 1, 벽에서 2가 나와 대각 계수가 3입니다.</p>
+<p>양해법의 안정 조건은 FDM과 같은 \(r \le 1/2\)입니다. 다만 벽 옆 셀의 가중치는 \(1-3r\)이므로, 출렁이지 않게 하려면 \(r \le 1/3\)이 안전합니다.</p>
+<p>FVM은 시간 걸음마다 "쌓인 열 = 들어온 열 − 나간 열 + 생긴 열"을 정확히 지킵니다.</p>
+</section>
+
+<section>
+<h2>8&ensp;세 방법 비교</h2>
+<div class="tbl many">
+<table>
+<thead><tr><td></td><th scope="col">FDM</th><th scope="col">FEM (일관 질량)</th><th scope="col">FVM</th></tr></thead>
+<tbody>
+<tr><th scope="row">\(M\)의 안쪽 행</th><td>\((0, 1, 0)\)</td><td>\((h/6)\) \((1, 4, 1)\)</td><td>\(\Delta x\) \((0, 1, 0)\)</td></tr>
+<tr><th scope="row">\(K\)의 안쪽 행</th><td>\((\alpha/h^2)\) \((-1, 2, -1)\)</td><td>\((\alpha/h)\) \((-1, 2, -1)\)</td><td>\((\alpha/\Delta x)\) \((-1, 2, -1)\)</td></tr>
+<tr><th scope="row">미지수의 위치</th><td>절점</td><td>절점</td><td>셀 중심</td></tr>
+<tr><th scope="row">양해법의 한계</th><td>\(r \le 1/2\)</td><td>\(r \le 1/6\)</td><td>\(r \le 1/2\)</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>9&ensp;파이썬 핵심 코드</h2>
+<p>통합 코드의 구조는 두 단계입니다. 공간 행렬을 만드는 함수 셋(<code>build_fdm</code>, <code>build_fem</code>, <code>build_fvm</code>)과 시간을 진행하는 함수 하나(<code>theta_march</code>)입니다. 시간을 진행하는 부분은 식&nbsp;\eqref{eq:theta}를 그대로 옮긴 것입니다. <code>theta</code>만 바꾸면 세 시간 방법이 됩니다.</p>
+<pre><code>A = M + theta * dt * K
+B = M - (1 - theta) * dt * K
+for _ in range(nsteps):
+    u = np.linalg.solve(A, B @ u + dt * F)</code></pre>
+<ul>
+<li>핵심 코드: <a href="https://github.com/seejokim1/data_for_youtube/blob/main/heat1d_unsteady_core.py" target="_blank" rel="noopener">heat1d_unsteady_core.py</a></li>
+<li>통합 코드: <a href="https://github.com/seejokim1/data_for_youtube/blob/main/heat1d_unsteady_fdm_fem_fvm.py" target="_blank" rel="noopener">heat1d_unsteady_fdm_fem_fvm.py</a></li>
+</ul>
+</section>
+
+<section>
+<h2>10&ensp;결과</h2>
+
+<h3>세 방법과 세 시간 방법의 오차</h3>
+<p>\(t=0.1\), \(N=10\), \(r=0.4\)의 최대 오차입니다. 코드를 실행해 얻은 값입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><td></td><th scope="col">양해법</th><th scope="col">음해법</th><th scope="col">크랭크–니콜슨</th></tr></thead>
+<tbody>
+<tr><th scope="row">FDM</th><td class="num">5.55 × 10⁻⁴</td><td class="num">1.30 × 10⁻³</td><td class="num">3.82 × 10⁻⁴</td></tr>
+<tr><th scope="row">FEM(일관 질량)</th><td>\(r \le 1/6\) 필요</td><td class="num">5.36 × 10⁻⁴</td><td class="num">3.98 × 10⁻⁴</td></tr>
+<tr><th scope="row">FVM</th><td class="num">1.24 × 10⁻³</td><td class="num">9.48 × 10⁻⁴</td><td class="num">1.10 × 10⁻³</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>시간 간격만 반씩 줄이기</h3>
+<p>FDM, \(N=80\), \(t=0.1\)입니다. 같은 격자에서 \(\Delta t\)를 아주 작게 한 답과 비교했습니다. 괄호는 오차가 몇 분의 1이 됐는지입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">\(\Delta t\)</th><th scope="col">음해법</th><th scope="col">크랭크–니콜슨</th></tr></thead>
+<tbody>
+<tr><th scope="row">0.01</th><td class="num">2.24 × 10⁻³</td><td class="num">4.86 × 10⁻⁵</td></tr>
+<tr><th scope="row">0.005</th><td>1.14 × 10⁻³ (÷2.0)</td><td>9.54 × 10⁻⁶ (÷5.1)</td></tr>
+<tr><th scope="row">0.0025</th><td>5.78 × 10⁻⁴ (÷2.0)</td><td>2.38 × 10⁻⁶ (÷4.0)</td></tr>
+</tbody>
+</table>
+</div>
+<p>음해법은 1차, 크랭크–니콜슨은 2차 정확도입니다. 오래 지나면(\(t=2\)) FDM과 FEM의 오차는 0, FVM은 \(\Delta x^2/8 \approx 0.0012\)로, 1탄의 정상 상태 결과와 같습니다. 내 계산도 이렇게 확인해 볼 수 있습니다. 순서는 <a href="#s9">보충&nbsp;S9</a>에 있습니다.</p>
+</section>
+
+<section id="app">
+<h2>직접 해 보기: 비정상 열전달 실험실</h2>
+<p><strong>보충:</strong> 이 앱은 영상에 없는 내용입니다. 왼쪽 벽과 오른쪽 벽의 경계 조건(온도 고정, 단열, 열 넣기, 대류), 처음 온도의 모양(직선, 균일, 가운데만, 왼쪽 절반), 열원의 세기를 마음대로 바꿀 수 있습니다. 어떤 조합이든 이론해(검은 선)를 함께 그립니다.</p>
+
+<h3>이렇게 해 보세요</h3>
+<ol>
+<li>"① 영상 조건"을 누르고 "재생"을 누릅니다. 직선이 포물선으로 부풉니다. "가운데 온도" 화면에서 빠르게 오르다 느려지는지 봅니다.</li>
+<li>"② 양해법 폭발"을 누르고 "처음으로", "재생"을 차례로 누릅니다. 지그재그가 언제 보이기 시작하나요? 시간 방법을 음해법으로 바꾸면 어떻게 되나요?</li>
+<li>"③ FEM만 폭발"을 누르고 "FEM에 집중 질량 쓰기"를 켭니다. FEM의 표식이 FDM과 겹치는지 봅니다.</li>
+<li>"④ 크랭크–니콜슨의 진동"을 누릅니다. 안정한데도 왜 출렁일까요? "처음 두 걸음을 음해법 반걸음 4번으로"를 켜 봅니다(<a href="#s3">보충&nbsp;S3</a>).</li>
+<li>"정확도" 화면에서 \(r=1/6\) 열의 오차가 왜 유난히 빨리 줄어드는지 생각해 봅니다(<a href="#s4">보충&nbsp;S4</a>).</li>
+<li>"⑤ 오른쪽 벽 단열"과 "⑥ 오른쪽 벽 대류"를 차례로 누르고 재생합니다. 오른쪽 벽에서 온도 곡선의 기울기가 어떻게 다른가요(<a href="#s7">보충&nbsp;S7</a>)?</li>
+<li>⑥에서 비오 수를 0, 2, 100으로 바꿉니다. 0이면 단열, 100이면 온도 고정과 비슷해지는지 봅니다.</li>
+<li>"⑦ 벽을 갑자기 데우기"를 누르고 "처음으로", "한 걸음"을 누릅니다. 첫 걸음에서 어느 곳의 오차가 큰가요(<a href="#s8">보충&nbsp;S8</a>)?</li>
+<li>"⑧ 양쪽 단열"에서 "가운데 온도" 화면의 평균 온도를 봅니다. 재생하는 동안 변하나요?</li>
+<li>"① 영상 조건"에서 처음 온도만 "균일"로 바꿉니다. 출발은 달라도 같은 정상 상태(회색 점선)에 도착하는지 봅니다.</li>
+</ol>
+<div id="heat1d-unsteady-app"></div>
+<script src="heat1d-unsteady-app.js"></script>
+<p>표의 "r의 한계"는 고른 격자와 경계 조건에서 행렬의 고윳값으로 구한 값입니다. 그래서 ①에서 0.5가 아니라 FDM 0.513으로 나옵니다(<a href="#s2">보충&nbsp;S2</a>의 주의).</p>
+</section>
+
+<section>
+<h2>11&ensp;2차원 · 3차원으로</h2>
+<ul>
+<li><strong>양해법의 조건이 엄격해집니다.</strong> 정사각 격자에서 2차원은 \(\Delta t \le h^2/(4\alpha)\), 3차원은 \(\Delta t \le h^2/(6\alpha)\)입니다.</li>
+<li><strong>큰 문제는 음해법이나 크랭크–니콜슨을 씁니다.</strong> 희소 행렬은 켤레 기울기법이나 멀티그리드로 풉니다. 바로 앞 걸음의 답을 초기값으로 쓰면 빨리 수렴합니다.</li>
+<li><strong>프로그램에서도 같은 식을 풉니다.</strong> OpenFOAM의 laplacianFoam은 이 확산 방정식을 풉니다. MFEM도 질량 행렬과 강성 행렬을 조립한 뒤 시간 적분기로 풉니다.</li>
+<li><strong>시간 간격을 바꾸기도 합니다.</strong> 변화가 빠른 초기에는 \(\Delta t\)를 작게, 정상 상태에 가까워지면 크게 바꾸는 적응 시간 간격도 많이 씁니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>12&ensp;핵심</h2>
+<ul>
+<li>비정상 방정식 = 정상 방정식 + 시간항 하나</li>
+<li>공간을 먼저 이산화하면 세 방법 모두 \(M\,\dfrac{d\mathbf u}{dt}+K\mathbf u=\mathbf F\)입니다. 차이는 \(M\)입니다.</li>
+<li>양해법은 간단하지만 \(r \le 1/2\), 음해법은 안정하지만 1차, 크랭크–니콜슨은 안정하면서 2차입니다.</li>
+</ul>
+</section>
+
+<section id="more">
+<h2>보충: 영상에 없는 중요한 내용</h2>
+<ul>
+<li><a href="#s1">S1. 푸리에 계수 구하기</a></li>
+<li><a href="#s2">S2. 폰 노이만 분석을 한 줄씩</a></li>
+<li><a href="#s3">S3. 무조건 안정인데 왜 출렁일까</a></li>
+<li><a href="#s4">S4. r = 1/6의 비밀: 두 오차가 서로 지워진다</a></li>
+<li><a href="#s5">S5. 질량 행렬은 식는 속도를 바꾼다</a></li>
+<li><a href="#s6">S6. 무차원 시간과 실제 시간</a></li>
+<li><a href="#s7">S7. 경계 조건: 벽에서 무슨 일이 일어나는가</a></li>
+<li><a href="#s8">S8. 초기 조건: 출발점은 언제까지 영향을 줄까</a></li>
+<li><a href="#s9">S9. 내 계산을 믿어도 될까: 확인하는 순서</a></li>
+</ul>
+
+<h3 id="s1">S1. 푸리에 계수 구하기</h3>
+<p>영상은 계수의 결과만 보여 주었습니다. 처음 모양 \(w(x,0)=-x(1-x)/2\)를 사인의 합으로 쓸 때 계수는 다음과 같습니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+  b_n &amp;= 2\int_0^1 w(x,0)\sin(n\pi x)\,dx \\
+  &amp;= -\int_0^1 x(1-x)\sin(n\pi x)\,dx
+  \end{aligned}
+\]
+</div>
+<p>\(g=x(1-x)\)로 놓습니다. \(g(0)=g(1)=0\), \(g'=1-2x\), \(g''=-2\)입니다.</p>
+<p><strong>1단계. 부분 적분합니다.</strong> \(g(0)=g(1)=0\)이라 경계 항은 0입니다.</p>
+<div class="eq">
+\[
+  \int_0^1 g\sin n\pi x\,dx=\frac{1}{n\pi}\int_0^1 g'\cos n\pi x\,dx
+\]
+</div>
+<p><strong>2단계. 한 번 더 부분 적분합니다.</strong> \(\sin(n\pi)=0\)이라 경계 항은 0입니다. \(g''=-2\)를 넣습니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+  \frac{1}{n\pi}\int_0^1 g'\cos n\pi x\,dx &amp;= -\frac{1}{(n\pi)^2}\int_0^1 g''\sin n\pi x\,dx \\
+  &amp;= \frac{2}{(n\pi)^2}\int_0^1\sin n\pi x\,dx
+  \end{aligned}
+\]
+</div>
+<p><strong>3단계. 남은 적분을 합니다.</strong> \(n\)이 짝수이면 0, 홀수이면 \(2/(n\pi)\)입니다.</p>
+<div class="eq">
+\[
+  \int_0^1\sin n\pi x\,dx=\frac{1-\cos n\pi}{n\pi}
+\]
+</div>
+<p><strong>4단계. 모아서 부호를 붙입니다.</strong> \(b_n\)에는 앞에 −가 있습니다.</p>
+<div class="eq">
+\[
+  \begin{gathered}
+  b_n=-\frac{4}{(n\pi)^3}\quad(n\text{ 홀수}) \\[4pt]
+  b_n=0\quad(n\text{ 짝수})
+  \end{gathered}
+\]
+</div>
+<p>짝수 모드가 없는 까닭은 처음 모양이 가운데에 대해 대칭이기 때문입니다.</p>
+
+<h3 id="s2">S2. 폰 노이만 분석을 한 줄씩</h3>
+<p>오차는 열원과 경계 온도가 없는 식을 따릅니다. 오차를 파동 \(\delta_i^n=G^n e^{\mathrm{i}kx_i}\)로 놓습니다. 여기서 \(\mathrm{i}\)는 허수 단위, \(k\)는 파동의 촘촘함입니다. \(e\)의 거듭제곱은 이 항목에서 지수 함수를 뜻합니다.</p>
+<p><strong>1단계. 이웃 점을 봅니다.</strong> 이웃 점은 \(e^{\pm\mathrm{i}kh}\)배입니다. 두 이웃을 더하면 다음과 같습니다.</p>
+<div class="eq">
+\[
+  e^{\mathrm{i}kh}+e^{-\mathrm{i}kh}=2\cos kh
+\]
+</div>
+<p><strong>2단계. 양해법 식에 넣고 공통인 항을 나눕니다.</strong></p>
+<div class="eq">
+\[
+  G=1+r\,(2\cos kh-2)
+\]
+</div>
+<p><strong>3단계. 반각 공식 \(1-\cos kh=2\sin^2(kh/2)\)을 씁니다.</strong></p>
+<div class="eq">
+\[
+  G=1-4r\sin^2\frac{kh}{2}
+\]
+</div>
+<p><strong>4단계. 가장 촘촘한 파동을 봅니다.</strong> \(kh=\pi\)이면 점마다 부호가 바뀌는 지그재그이고 \(G=1-4r\)입니다. \(-1\le 1-4r\)이려면 \(r\le 1/2\)입니다.</p>
+<p><strong>일반식.</strong> θ-방법에서는 \((1+\theta z)\,G=1-(1-\theta)z\)가 됩니다. \(z=r\lambda\)이고, \(\lambda\)는 공간 방법이 정합니다.</p>
+<div class="eq">
+\[
+  \begin{gathered}
+  G=\frac{1-(1-\theta)z}{1+\theta z},\qquad \lambda_{\text{FDM}}=4\sin^2\frac{kh}{2} \\[6pt]
+  \lambda_{\text{FEM}}=\frac{4\sin^2(kh/2)}{1-\frac23\sin^2(kh/2)}
+  \end{gathered}
+\]
+</div>
+<p>FEM의 분모는 질량 행렬 \((1,4,1)/6\)에서 나옵니다.</p>
+<div class="eq">
+\[
+  \frac{4+2\cos kh}{6}=1-\frac23\sin^2\frac{kh}{2}
+\]
+</div>
+<p>지그재그에서 이 값은 1/3이라 \(\lambda=12\)가 됩니다. 양해법의 조건 \(z\le 2\)는 \(r\le 1/6\)입니다. FDM은 \(\lambda=4\)라서 \(r\le 1/2\)입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">방법 (지그재그 \(kh = \pi\))</th><th scope="col">증폭률</th></tr></thead>
+<tbody>
+<tr><th scope="row">양해법 FDM</th><td>\(1 - 4r\)</td></tr>
+<tr><th scope="row">양해법 FEM(일관 질량)</th><td>\(1 - 12r\)</td></tr>
+<tr><th scope="row">음해법 FDM</th><td>\(1/(1 + 4r)\)</td></tr>
+<tr><th scope="row">크랭크–니콜슨 FDM</th><td>\((1 - 2r)/(1 + 2r)\)</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>주의:</strong> 폰 노이만 분석은 벽을 생각하지 않습니다. 벽이 있는 유한한 격자에서는 가장 촘촘한 파동이 조금 덜 촘촘해서 한계가 조금 넓습니다. \(N=10\)일 때 행렬의 고윳값으로 구한 한계는 FDM 0.5125, FEM 0.1792, FVM 0.5이고, \(N=40\)이면 0.5008, 0.1674, 0.5입니다. 실제로는 1/2과 1/6을 씁니다.</p>
+
+<h3 id="s3">S3. 무조건 안정인데 왜 출렁일까</h3>
+<p>안정은 "커지지 않는다"는 뜻이지 "출렁이지 않는다"는 뜻이 아닙니다. \(r\)이 아주 크면 지그재그의 증폭률은 다음과 같습니다.</p>
+<ul>
+<li><strong>음해법:</strong> \(\dfrac{1}{1+4r}\to 0\). 한 걸음에 거의 사라집니다.</li>
+<li><strong>크랭크–니콜슨:</strong> \(\dfrac{1-2r}{1+2r}\to -1\). 부호를 바꾸며 아주 천천히 사라집니다.</li>
+</ul>
+<p>\(r=10\)이면 음해법 0.024, 크랭크–니콜슨 −0.905입니다.</p>
+<figure>
+<svg class="fig" viewBox="0 0 640 320" role="img" aria-label="r = 10일 때 파동의 촘촘함에 따른 증폭률. 지그재그에서 음해법은 0.024, 크랭크–니콜슨은 −0.905이다.">
+<text x="80" y="24" style="text-anchor:start;font-size:20px;">한 걸음의 증폭률 G</text>
+<line x1="80" y1="45" x2="460" y2="45" stroke="#777" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="70" y="52" style="text-anchor:end;font-size:19px;">1</text>
+<line x1="80" y1="150" x2="460" y2="150" stroke="#e3e7ef" stroke-width="1.5"/>
+<text x="70" y="157" style="text-anchor:end;font-size:19px;">0</text>
+<line x1="80" y1="255" x2="460" y2="255" stroke="#777" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="70" y="262" style="text-anchor:end;font-size:19px;">−1</text>
+<text x="80" y="284" style="font-size:19px;">0</text>
+<text x="270" y="284" style="font-size:19px;">0.5</text>
+<text x="460" y="284" style="font-size:19px;">1</text>
+<text x="460" y="310" style="text-anchor:end;font-size:19px;">파동의 촘촘함 kh/π</text>
+<polyline points="80,45 83.8,46 87.6,49.1 91.4,53.9 95.2,60.3 99,68 102.8,76.4 106.6,85.3 110.4,94.2 114.2,102.8 118,110.9 121.8,118.2 125.6,124.7 129.4,130.2 133.2,134.8 137,138.6 140.8,141.6 144.6,143.9 148.4,145.7 152.2,147 156,148 159.8,148.6 163.6,149.1 167.4,149.4 171.2,149.6 175,149.8 178.8,149.9 182.6,149.9 186.4,150 190.2,150 194,150 197.8,150 201.6,150 205.4,150 209.2,150 213,150 216.8,150 220.6,150 224.4,150 228.2,150 232,150 235.8,150 239.6,150 243.4,150 247.2,150 251,150 254.8,150 258.6,150 262.4,150 266.2,150 270,150 273.8,150 277.6,150 281.4,150 285.2,150 289,150 292.8,150 296.6,150 300.4,150 304.2,150 308,150 311.8,150 315.6,150 319.4,150 323.2,150 327,150 330.8,150 334.6,150 338.4,150 342.2,150 346,150 349.8,150 353.6,150 357.4,150 361.2,150 365,150 368.8,150 372.6,150 376.4,150 380.2,150 384,150 387.8,150 391.6,150 395.4,150 399.2,150 403,150 406.8,150 410.6,150 414.4,150 418.2,150 422,150 425.8,150 429.6,150 433.4,150 437.2,150 441,150 444.8,150 448.6,150 452.4,150 456.2,150 460,150" fill="none" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="80,45 83.8,46 87.6,49 91.4,53.6 95.2,59.3 99,65.7 102.8,72.5 106.6,79.1 110.4,85.5 114.2,91.5 118,96.9 121.8,101.9 125.6,106.3 129.4,110.3 133.2,113.8 137,117 140.8,119.8 144.6,122.3 148.4,124.5 152.2,126.4 156,128.2 159.8,129.8 163.6,131.2 167.4,132.5 171.2,133.6 175,134.7 178.8,135.6 182.6,136.5 186.4,137.3 190.2,138 194,138.6 197.8,139.2 201.6,139.8 205.4,140.3 209.2,140.8 213,141.2 216.8,141.6 220.6,142 224.4,142.3 228.2,142.6 232,142.9 235.8,143.2 239.6,143.4 243.4,143.7 247.2,143.9 251,144.1 254.8,144.3 258.6,144.5 262.4,144.7 266.2,144.8 270,145 273.8,145.1 277.6,145.3 281.4,145.4 285.2,145.5 289,145.6 292.8,145.8 296.6,145.9 300.4,146 304.2,146 308,146.1 311.8,146.2 315.6,146.3 319.4,146.4 323.2,146.4 327,146.5 330.8,146.6 334.6,146.6 338.4,146.7 342.2,146.7 346,146.8 349.8,146.8 353.6,146.9 357.4,146.9 361.2,147 365,147 368.8,147 372.6,147.1 376.4,147.1 380.2,147.1 384,147.2 387.8,147.2 391.6,147.2 395.4,147.3 399.2,147.3 403,147.3 406.8,147.3 410.6,147.3 414.4,147.3 418.2,147.4 422,147.4 425.8,147.4 429.6,147.4 433.4,147.4 437.2,147.4 441,147.4 444.8,147.4 448.6,147.4 452.4,147.4 456.2,147.4 460,147.4" fill="none" stroke="#1865F2" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="80,45 83.8,46 87.6,49.1 91.4,53.9 95.2,60.3 99,68 102.8,76.6 106.6,85.8 110.4,95.2 114.2,104.7 118,114 121.8,123 125.6,131.6 129.4,139.8 133.2,147.4 137,154.5 140.8,161.1 144.6,167.2 148.4,172.9 152.2,178.1 156,182.8 159.8,187.2 163.6,191.3 167.4,195 171.2,198.4 175,201.6 178.8,204.5 182.6,207.1 186.4,209.6 190.2,211.9 194,214 197.8,216 201.6,217.8 205.4,219.5 209.2,221 213,222.5 216.8,223.9 220.6,225.1 224.4,226.3 228.2,227.4 232,228.5 235.8,229.4 239.6,230.3 243.4,231.2 247.2,232 251,232.7 254.8,233.5 258.6,234.1 262.4,234.8 266.2,235.3 270,235.9 273.8,236.4 277.6,236.9 281.4,237.4 285.2,237.9 289,238.3 292.8,238.7 296.6,239.1 300.4,239.4 304.2,239.8 308,240.1 311.8,240.4 315.6,240.7 319.4,241 323.2,241.2 327,241.5 330.8,241.7 334.6,241.9 338.4,242.2 342.2,242.4 346,242.6 349.8,242.7 353.6,242.9 357.4,243.1 361.2,243.2 365,243.4 368.8,243.5 372.6,243.6 376.4,243.8 380.2,243.9 384,244 387.8,244.1 391.6,244.2 395.4,244.3 399.2,244.4 403,244.5 406.8,244.5 410.6,244.6 414.4,244.7 418.2,244.7 422,244.8 425.8,244.8 429.6,244.8 433.4,244.9 437.2,244.9 441,244.9 444.8,245 448.6,245 452.4,245 456.2,245 460,245" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="460" cy="147.4" r="6" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="460" cy="245" r="6" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<text x="472" y="141.4" style="text-anchor:start;font-size:19px;">음해법 0.024</text>
+<text x="472" y="172" style="text-anchor:start;font-size:19px;">이론해(검은 선) 0</text>
+<text x="472" y="239" style="text-anchor:start;font-size:19px;">크랭크–니콜슨</text>
+<text x="472" y="263" style="text-anchor:start;font-size:19px;">−0.905</text>
+</svg>
+<figcaption>FDM, \(r=10\)에서 한 걸음의 증폭률입니다. 오른쪽 끝이 지그재그입니다. 음해법은 0에 가깝고, 크랭크–니콜슨은 −1에 가깝습니다.</figcaption>
+</figure>
+<p>영상의 문제는 처음 온도가 매끈해서 지그재그 성분이 작습니다. 처음 온도가 끊어져 있으면 크게 보입니다.</p>
+<p><strong>실험:</strong> 가운데(\(0.3 &lt; x &lt; 0.7\))만 온도가 1이고 나머지는 0인 막대, 양 끝 0, 열원 없음, FDM, \(N=40\), \(r=10\), 5걸음(\(t=0.03125\))의 최대 오차입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">시간 방법</th><th scope="col">최대 오차</th></tr></thead>
+<tbody>
+<tr><th scope="row">크랭크–니콜슨</th><td class="num">7.51 × 10⁻²</td></tr>
+<tr><th scope="row">음해법</th><td class="num">2.40 × 10⁻²</td></tr>
+<tr><th scope="row">처음 두 걸음만 음해법 반걸음 4번, 나머지는 크랭크–니콜슨</th><td class="num">3.29 × 10⁻³</td></tr>
+</tbody>
+</table>
+</div>
+<p>마지막 방법은 <strong>란나허(Rannacher) 시작법</strong>입니다. 처음에 음해법으로 지그재그를 지우고, 그다음 2차 정확도의 크랭크–니콜슨으로 바꿉니다.</p>
+<p><strong>출렁임이 없다고 보장하는 조건.</strong> 새로운 최댓값이나 최솟값이 생기지 않게 보장하려면, FDM에서 지금 값의 가중치가 0 이상이어야 합니다.</p>
+<div class="eq">
+\[
+  1-2(1-\theta)\,r\ge 0
+\]
+</div>
+<p>양해법은 \(r\le 1/2\), 크랭크–니콜슨은 \(r\le 1\)이고, 음해법은 조건이 없습니다. 충분조건이라 넘는다고 반드시 출렁이는 것은 아닙니다.</p>
+<p><strong>OpenFOAM에서는</strong> <code>CrankNicolson</code> 뒤의 수 \(\psi\)로 음해법을 섞습니다. \(\theta=1/(1+\psi)\)이고, \(\psi=1\)이면 크랭크–니콜슨, \(\psi=0\)이면 음해법(Euler)입니다. 자주 쓰는 0.9는 \(\theta\approx 0.526\)입니다.</p>
+<pre><code>ddtSchemes
+{
+    default    CrankNicolson 0.9;
+}</code></pre>
+
+<h3 id="s4">S4. r = 1/6의 비밀: 두 오차가 서로 지워진다</h3>
+<p>이론해를 양해법 식에 넣으면 버린 항이 남습니다. 아래 첨자는 미분을 뜻합니다. 예를 들어 \(u_{xx}\)는 위치로 두 번 미분한 것입니다.</p>
+<p><strong>1단계. 시간 쪽을 테일러 전개합니다.</strong></p>
+<div class="eq">
+\[
+  \frac{u^{n+1}-u^n}{\Delta t}=u_t+\frac{\Delta t}{2}u_{tt}+\cdots
+\]
+</div>
+<p><strong>2단계. 공간 쪽을 테일러 전개합니다.</strong></p>
+<div class="eq">
+\[
+  \frac{u_{i-1}-2u_i+u_{i+1}}{h^2}=u_{xx}+\frac{h^2}{12}u_{xxxx}+\cdots
+\]
+</div>
+<p><strong>3단계. 시간 미분을 공간 미분으로 바꿉니다.</strong> \(\varepsilon\)이 일정하면 \(u_t=u_{xx}+\varepsilon\)을 시간으로 미분해 다음을 얻습니다(\(\alpha=1\)).</p>
+<div class="eq">
+\[
+  u_{tt}=(u_t)_{xx}=u_{xxxx}
+\]
+</div>
+<p><strong>4단계. 두 오차를 합칩니다.</strong> \(\Delta t=rh^2\)입니다.</p>
+<div class="eq">
+\[
+  \begin{aligned}
+  \tau &amp;= \left(\frac{\Delta t}{2}-\frac{h^2}{12}\right)u_{xxxx}+\cdots \\
+  &amp;= \frac{h^2}{2}\left(r-\frac16\right)u_{xxxx}+\cdots
+  \end{aligned}
+\]
+</div>
+<p>\(r=1/6\)이면 첫 항이 0이 되어 4차 정확도가 됩니다. FDM 양해법, \(t=0.1\)의 최대 오차입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">\(N\)</th><th scope="col">\(r = 0.4\)</th><th scope="col">\(r = 1/6\)</th></tr></thead>
+<tbody>
+<tr><th scope="row">10</th><td class="num">5.55 × 10⁻⁴</td><td class="num">1.11 × 10⁻⁶</td></tr>
+<tr><th scope="row">20</th><td>1.37 × 10⁻⁴ (÷4.1)</td><td>6.90 × 10⁻⁸ (÷16.1)</td></tr>
+<tr><th scope="row">40</th><td>3.42 × 10⁻⁵ (÷4.0)</td><td>4.31 × 10⁻⁹ (÷16.0)</td></tr>
+</tbody>
+</table>
+</div>
+<p>\(\Delta t\)를 무조건 작게 한다고 오차가 줄지는 않습니다. 이 예에서는 \(r=1/6\)보다 줄이면 공간 오차만 남아 오히려 커집니다. 균일한 격자, 일정한 \(\alpha\)에서만 통하는 성질입니다. FEM의 \(r\le 1/6\)과 숫자가 같지만 다른 이야기입니다.</p>
+
+<h3 id="s5">S5. 질량 행렬은 식는 속도를 바꾼다</h3>
+<p>공간만 이산화했을 때 첫 모드가 사라지는 속도를 이론값 \(\pi^2\approx 9.8696\)과 비교합니다.</p>
+<p><strong>1단계. S2의 \(\lambda\)를 씁니다.</strong> 첫 모드는 \(k=\pi\)이고, 사라지는 속도는 \(\lambda/h^2\)입니다.</p>
+<div class="eq">
+\[
+  \begin{gathered}
+  \text{FDM: }\ \frac{4}{h^2}\sin^2\frac{\pi h}{2} \\[6pt]
+  \text{일관 질량 FEM: }\ \frac{4}{h^2}\cdot\frac{\sin^2(\pi h/2)}{1-\frac23\sin^2(\pi h/2)}
+  \end{gathered}
+\]
+</div>
+<p><strong>2단계. \(h\)가 작을 때로 전개합니다.</strong> \(\sin^2 y\approx y^2-y^4/3\)에 \(y=\pi h/2\)를 넣으면 아래 표의 식이 나옵니다. FEM은 분모 때문에 오차의 부호가 바뀝니다. 값은 \(N=10\)일 때입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><td></td><th scope="col">식</th><th scope="col">값</th></tr></thead>
+<tbody>
+<tr><th scope="row">이론</th><td>\(\pi^2\)</td><td class="num">9.8696</td></tr>
+<tr><th scope="row">FDM · 집중 질량 FEM</th><td>\(\pi^2(1 - (\pi h)^2/12 + \cdots)\)</td><td>9.7887 (느리다)</td></tr>
+<tr><th scope="row">일관 질량 FEM</th><td>\(\pi^2(1 + (\pi h)^2/12 + \cdots)\)</td><td>9.9510 (빠르다)</td></tr>
+</tbody>
+</table>
+</div>
+<p>어긋나는 크기가 거의 같고 방향이 반대입니다. 그래서 두 질량 행렬을 반씩 평균하면 안쪽 행이 \((h/12)(1,\,10,\,1)\)이 되고, 첫 오차 항이 지워져 4차 정확도가 됩니다(균일한 격자).</p>
+
+<h3 id="s6">S6. 무차원 시간과 실제 시간</h3>
+<p>실제 막대의 길이를 \(L\), 위치를 \(x^*\), 시간을 \(t^*\)라고 합니다.</p>
+<p><strong>1단계. 위치를 길이로 나눕니다.</strong> \(x=x^*/L\)이면 위치로 두 번 미분할 때 \(1/L^2\)이 나옵니다.</p>
+<div class="eq">
+\[
+  \frac{\partial u}{\partial t^*}=\alpha\,\frac{\partial^2u}{\partial x^{*2}}=\frac{\alpha}{L^2}\,\frac{\partial^2u}{\partial x^2}
+\]
+</div>
+<p><strong>2단계. \(\alpha/L^2\)을 시간에 넣습니다.</strong> 이 페이지의 시간 \(t\)는 다음과 같고, <strong>푸리에 수</strong>(Fo)라고 부릅니다.</p>
+<div class="eq">
+\[
+  t=\frac{\alpha\,t^*}{L^2}
+\]
+</div>
+<p><strong>3단계. 시간 상수를 실제 시간으로 바꿉니다.</strong> \(t=1/\pi^2\)이면 \(t^*=\dfrac{L^2}{\pi^2\alpha}\)입니다. 길이 0.1 m일 때는 다음과 같습니다(\(\alpha\)는 상온의 대략값).</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">재료</th><th scope="col">\(\alpha\) (m²/s)</th><th scope="col">시간 상수</th></tr></thead>
+<tbody>
+<tr><th scope="row">구리</th><td class="num">1.17 × 10⁻⁴</td><td>약 9초</td></tr>
+<tr><th scope="row">스테인리스강 304</th><td class="num">3.95 × 10⁻⁶</td><td>약 4분</td></tr>
+<tr><th scope="row">물(흐르지 않을 때)</th><td class="num">1.47 × 10⁻⁷</td><td>약 1.9시간</td></tr>
+</tbody>
+</table>
+</div>
+<p>길이가 10배이면 100배 오래 걸립니다. 길이의 제곱에 비례하기 때문입니다. 시간 상수의 5배면 남은 차이가 1 % 아래로 줍니다. 계산을 언제 끝낼지, \(\Delta t\)를 얼마로 할지 정하는 기준이 됩니다.</p>
+
+<h3 id="s7">S7. 경계 조건: 벽에서 무슨 일이 일어나는가</h3>
+<p>영상은 양 끝의 온도를 정해 준 경우만 다룹니다. 실제 문제에서는 벽에서 일어나는 일에 맞게 골라야 합니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">종류</th><th scope="col">식(오른쪽 벽 \(x = 1\))</th><th scope="col">실제 상황</th></tr></thead>
+<tbody>
+<tr><th scope="row">온도 고정(디리클레, 제1종)</th><td>\(u =\) 정한 값</td><td>얼음물이나 끓는 물에 닿은 벽</td></tr>
+<tr><th scope="row">열의 흐름 고정(노이만, 제2종)</th><td>\(u' = q\)</td><td>전기 히터를 붙인 벽</td></tr>
+<tr><th scope="row">단열(노이만에서 \(q = 0\))</th><td>\(u' = 0\)</td><td>단열재로 감싼 벽, 좌우 대칭인 막대의 가운데</td></tr>
+<tr><th scope="row">대류(로빈, 제3종)</th><td>\(-u' = \mathrm{Bi}(u - u_\infty)\)</td><td>공기나 물이 스쳐 지나가는 벽</td></tr>
+</tbody>
+</table>
+</div>
+<p>여기서 \(q\)는 막대로 들어오는 열(\(k\)와 길이로 무차원화한 값), \(u_\infty\)는 바깥 온도입니다.</p>
+<figure>
+<svg class="fig" viewBox="0 0 640 228" role="img" aria-label="오른쪽 벽의 네 가지 경계 조건. 온도 고정은 벽의 온도, 열 넣기와 단열은 벽의 기울기, 대류는 벽 온도와 바깥 온도의 차이가 정한다.">
+<text x="80" y="28" style="font-size:20px;font-weight:bold;">온도 고정</text>
+<rect x="112" y="50" width="9" height="130" fill="#8a94a6"/>
+<line x1="12" y1="180" x2="112" y2="180" stroke="#8a94a6" stroke-width="1.5"/>
+<path d="M12 140Q62 130 112 95" fill="none" stroke="#c2410c" stroke-width="3.5"/>
+<circle cx="112" cy="95" r="7" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<text x="80" y="212" style="font-size:19px;">정한 값</text>
+<text x="237" y="28" style="font-size:20px;font-weight:bold;">열 넣기</text>
+<rect x="269" y="50" width="9" height="130" fill="#8a94a6"/>
+<line x1="169" y1="180" x2="269" y2="180" stroke="#8a94a6" stroke-width="1.5"/>
+<path d="M169 150Q224 145 269 90" fill="none" stroke="#c2410c" stroke-width="3.5"/>
+<line x1="313" y1="120" x2="295" y2="120" stroke="#1865F2" stroke-width="3.5"/><polygon fill="#1865F2" points="281,120 295,112 295,128"/>
+<text x="237" y="212" style="font-size:19px;">기울기 = q</text>
+<text x="394" y="28" style="font-size:20px;font-weight:bold;">단열</text>
+<rect x="426" y="50" width="9" height="130" fill="#8a94a6"/>
+<line x1="326" y1="180" x2="426" y2="180" stroke="#8a94a6" stroke-width="1.5"/>
+<path d="M326 150Q366 95 426 95" fill="none" stroke="#c2410c" stroke-width="3.5"/>
+<line x1="382" y1="95" x2="426" y2="95" stroke="#1865F2" stroke-width="3" stroke-dasharray="4 3"/>
+<path d="M440 60v110M447 60v110M454 60v110" stroke="#8a94a6" stroke-width="2.5"/>
+<text x="394" y="212" style="font-size:19px;">기울기 = 0</text>
+<text x="551" y="28" style="font-size:20px;font-weight:bold;">대류</text>
+<rect x="583" y="50" width="9" height="130" fill="#8a94a6"/>
+<line x1="483" y1="180" x2="583" y2="180" stroke="#8a94a6" stroke-width="1.5"/>
+<path d="M483 75Q533 85 583 115" fill="none" stroke="#c2410c" stroke-width="3.5"/>
+<circle cx="583" cy="115" r="5" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<line x1="592" y1="165" x2="628" y2="165" stroke="#1865F2" stroke-width="3"/>
+<text x="613" y="156" style="font-size:19px;">u<tspan dy="6" font-size="15">∞</tspan></text>
+<line x1="595" y1="115" x2="613" y2="115" stroke="#1865F2" stroke-width="3.5"/><polygon fill="#1865F2" points="627,115 613,123 613,107"/>
+<text x="551" y="212" style="font-size:19px;">차이에 비례</text>
+</svg>
+<figcaption>오른쪽 벽 근처의 온도 모양입니다. 온도 고정은 벽의 값을, 열 넣기와 단열은 벽의 기울기를 정합니다. 대류에서는 벽 온도와 바깥 온도의 차이가 기울기를 정합니다.</figcaption>
+</figure>
+<h4>대류 조건을 단계별로 유도하기</h4>
+<p><strong>1단계.</strong> 벽까지 전도로 온 열은 푸리에 법칙으로 \(-k\,\dfrac{\partial u}{\partial x^*}\)입니다.</p>
+<p><strong>2단계.</strong> 벽에서 공기로 나가는 열은 뉴턴의 냉각 법칙으로 \(h_c\,(u-u_\infty)\)입니다. \(h_c\)는 <strong>열전달 계수</strong>입니다(격자 간격 \(h\)와 다릅니다).</p>
+<p><strong>3단계.</strong> 벽은 두께가 없어 열을 쌓지 못합니다. 그래서 두 열이 같습니다.</p>
+<div class="eq">
+\[
+  -k\,\frac{\partial u}{\partial x^*}=h_c\,(u-u_\infty)
+\]
+</div>
+<p><strong>4단계.</strong> 길이 \(L\)로 나눈 좌표 \(x=x^*/L\)로 바꾸면 다음과 같습니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:robin}
+  -\frac{\partial u}{\partial x}=\mathrm{Bi}\,(u-u_\infty),\qquad \mathrm{Bi}=\frac{h_cL}{k}
+\end{equation}
+</div>
+<p><strong>비오 수</strong> Bi는 "막대 안의 열저항 ÷ 벽 표면의 열저항"입니다. Bi = 0이면 단열이고, Bi가 아주 크면 벽 온도가 바깥 온도에 붙어 온도 고정과 같아집니다. 대류 하나에 나머지 두 극단이 모두 들어 있습니다.</p>
+<p><strong>예(앱 ⑥):</strong> 왼쪽 온도 1, 오른쪽 바깥 온도 0, 열원 없음입니다. 정상 해는 직선 \(u=1+Cx\)입니다. 오른쪽 벽에서 \(u'=C\), \(u=1+C\)이므로 식&nbsp;\eqref{eq:robin}에 넣어 \(C\)를 구합니다.</p>
+<div class="eq">
+\[
+  \begin{gathered}
+  -C=\mathrm{Bi}\,(1+C)\;\Rightarrow\; C=-\frac{\mathrm{Bi}}{1+\mathrm{Bi}} \\[6pt]
+  u(1)=1+C=\frac{1}{1+\mathrm{Bi}}
+  \end{gathered}
+\]
+</div>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">Bi</th><th scope="col">0</th><th scope="col">2</th><th scope="col">10</th><th scope="col">100</th></tr></thead>
+<tbody>
+<tr><th scope="row">오른쪽 벽의 정상 온도</th><td class="num">1</td><td class="num">0.3333</td><td class="num">0.0909</td><td class="num">0.0099</td></tr>
+<tr><th scope="row">시간 상수</th><td class="num">0.405</td><td class="num">0.191</td><td class="num">0.122</td><td class="num">0.103</td></tr>
+</tbody>
+</table>
+</div>
+<h4>세 방법에 넣는 법</h4>
+<p>오른쪽 벽으로 들어오는 열을 한 식으로 씁니다. \(\alpha=1\)로 씁니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:wall}
+  u'(1)=g-B\,u(1)
+\end{equation}
+</div>
+<ul>
+<li><strong>단열:</strong> \(g=B=0\)</li>
+<li><strong>열 넣기:</strong> \(g=q\), \(B=0\)</li>
+<li><strong>대류:</strong> \(g=\mathrm{Bi}\cdot u_\infty\), \(B=\mathrm{Bi}\)</li>
+</ul>
+<p><strong>FEM.</strong> 약형의 경계 항 \(w(1)\,u'(1)\)에 넣으면 끝입니다. \(K\)의 마지막 대각에 \(B\), \(\mathbf F\)의 마지막에 \(g\)를 더합니다. 아무것도 하지 않으면 저절로 단열이 됩니다. 그래서 이런 조건을 <strong>자연 경계 조건</strong>이라 하고, 온도 고정은 미지수에서 빼야 하므로 <strong>필수 경계 조건</strong>이라 합니다.</p>
+<p><strong>FVM.</strong> 셀 중심에서 벽까지 반 칸이므로 벽 온도 \(u_b\)를 먼저 없앱니다.</p>
+<p><strong>1단계.</strong> 반 칸의 기울기가 벽으로 들어오는 열과 같습니다.</p>
+<div class="eq">
+\[
+  \frac{u_b-u_N}{\Delta x/2}=g-B\,u_b
+\]
+</div>
+<p><strong>2단계.</strong> \(u_b\)에 대해 풉니다.</p>
+<div class="eq">
+\[
+  u_b=\frac{u_N+g\,\Delta x/2}{1+B\,\Delta x/2}
+\]
+</div>
+<p><strong>3단계.</strong> \(g-B\,u_b\)에 넣으면 벽으로 들어오는 열이 나옵니다.</p>
+<div class="eq">
+\[
+  \frac{g-B\,u_N}{1+B\,\Delta x/2}
+\]
+</div>
+<p>단열이면 0이라 그 면의 항을 쓰지 않으면 됩니다. \(B\)를 아주 크게 하면 온도 고정의 \(2/\Delta x\) 계수가 나옵니다.</p>
+<p><strong>FDM.</strong> 벽 밖에 가상의 점 \(u_{N+1}\)을 둡니다.</p>
+<figure>
+<svg class="fig" viewBox="0 0 640 180" role="img" aria-label="벽 점 N의 왼쪽 h만큼에 안쪽 점 N−1, 오른쪽 h만큼에 벽 밖의 가상의 점 N+1이 있다.">
+<rect x="60" y="68" width="240" height="44" fill="#eef2f8"/>
+<line x1="60" y1="90" x2="300" y2="90" stroke="#1865F2" stroke-width="3"/>
+<line x1="300" y1="90" x2="450" y2="90" stroke="#8a94a6" stroke-width="2.5" stroke-dasharray="5 5"/>
+<line x1="300" y1="50" x2="300" y2="130" stroke="#333" stroke-width="6"/>
+<circle cx="150" cy="90" r="9" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="300" cy="90" r="9" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="450" cy="90" r="9" fill="#fff" stroke="#c2410c" stroke-width="3"/>
+<text x="300" y="36">벽</text>
+<text x="150" y="158">u<tspan dy="6" font-size="15">N−1</tspan></text>
+<text x="300" y="158">u<tspan dy="6" font-size="15">N</tspan></text>
+<text x="450" y="158">u<tspan dy="6" font-size="15">N+1</tspan></text>
+<text x="450" y="52">가상의 점</text>
+<text x="225" y="76" style="font-size:20px;">h</text>
+<text x="375" y="76" style="font-size:20px;">h</text>
+<text x="100" y="52" style="font-size:20px;">막대</text>
+</svg>
+<figcaption>벽 밖의 가상의 점입니다. 벽에서도 중심차분을 쓸 수 있게 해 주고, 마지막에는 식에서 없어집니다.</figcaption>
+</figure>
+<p><strong>1단계.</strong> 벽의 기울기를 중심차분으로 씁니다.</p>
+<div class="eq">
+\[
+  \frac{u_{N+1}-u_{N-1}}{2h}=g-B\,u_N
+\]
+</div>
+<p><strong>2단계.</strong> 가상의 점을 구합니다.</p>
+<div class="eq">
+\[
+  u_{N+1}=u_{N-1}+2h\,(g-B\,u_N)
+\]
+</div>
+<p><strong>3단계.</strong> 벽 점의 식&nbsp;\eqref{eq:fdm}에 넣어 없앱니다.</p>
+<div class="eq">
+\begin{equation}\label{eq:ghost}
+  \begin{aligned}
+  \frac{du_N}{dt}&amp;=\frac{2u_{N-1}-2u_N}{h^2} \\
+  &amp;\quad{}+\frac{2}{h}\,(g-B\,u_N)+\varepsilon
+  \end{aligned}
+\end{equation}
+</div>
+<h4>주의 1. 강한 대류는 양해법의 한계를 줄인다</h4>
+<p>식&nbsp;\eqref{eq:ghost}를 양해법으로 쓰면 지금 값의 가중치가 \(1-2r(1+Bh)\)입니다. 음수가 되지 않으려면 다음과 같아야 합니다.</p>
+<div class="eq">
+\[
+  r\le\frac{1}{2(1+Bh)}
+\]
+</div>
+<p>왼쪽 온도 고정, 오른쪽 대류, \(N=10\)일 때 행렬의 고윳값으로 구한 실제 한계입니다.</p>
+<div class="tbl many">
+<table>
+<thead><tr><th scope="col">Bi</th><th scope="col">0</th><th scope="col">2</th><th scope="col">10</th><th scope="col">20</th><th scope="col">100</th></tr></thead>
+<tbody>
+<tr><th scope="row">FDM</th><td class="num">0.503</td><td class="num">0.496</td><td class="num">0.414</td><td class="num">0.309</td><td class="num">0.090</td></tr>
+<tr><th scope="row">FEM(일관 질량)</th><td class="num">0.170</td><td class="num">0.168</td><td class="num">0.155</td><td class="num">0.132</td><td class="num">0.049</td></tr>
+<tr><th scope="row">FVM</th><td class="num">0.503</td><td class="num">0.503</td><td class="num">0.503</td><td class="num">0.503</td><td class="num">0.502</td></tr>
+</tbody>
+</table>
+</div>
+<p>FVM은 벽까지의 반 칸이 열저항 구실을 해서 거의 변하지 않습니다. 앱에서 FDM과 FVM을 켜고 오른쪽 벽을 대류, Bi = 20, \(r=0.4\), 양해법으로 놓으면 FDM만 폭발합니다.</p>
+<h4>주의 2. 단열이면 느려진다</h4>
+<p>왼쪽 온도 1, 오른쪽 단열, 처음 온도 1, \(\alpha=\varepsilon=1\)(앱 ⑤)이면 정상 해는 다음과 같고, 오른쪽 벽의 온도는 1.5입니다.</p>
+<div class="eq">
+\[
+  u_s=1+x-\frac{x^2}{2}
+\]
+</div>
+<p>가장 느린 모드의 속도가 \((\pi/2)^2\)이라 시간 상수가 \(4/\pi^2\approx 0.405\)로, 양 끝을 고정했을 때의 4배입니다. 열이 한쪽으로만 빠져나가기 때문입니다.</p>
+<h4>주의 3. 양쪽 모두 단열이면 정상 상태가 따로 정해지지 않는다</h4>
+<p>방정식을 막대 전체에서 적분하면 양쪽 벽의 열이 0이므로 열원만 남습니다.</p>
+<div class="eq">
+\[
+  \frac{d}{dt}\int_0^1u\,dx=u'(1)-u'(0)+\varepsilon=\varepsilon
+\]
+</div>
+<ul>
+<li><strong>열원이 있으면</strong> 평균 온도가 끝없이 오릅니다. 정상 상태가 없습니다.</li>
+<li><strong>열원이 없으면</strong> 평균 온도가 처음 값 그대로 남고, 온도는 그 평균으로 고르게 됩니다(앱 ⑧: 왼쪽 절반 1, 오른쪽 절반 0에서 출발해 모두 0.5).</li>
+<li><strong>정상 방정식 \(K\mathbf u=\mathbf F\)를 바로 풀면</strong> \(K\)가 특이 행렬이라 풀리지 않습니다. 온도를 정해 주는 곳이 하나도 없기 때문입니다.</li>
+</ul>
+<p>OpenFOAM에서는 온도 고정이 <code>fixedValue</code>, 단열이 <code>zeroGradient</code>, 기울기 고정이 <code>fixedGradient</code>입니다.</p>
+
+<h3 id="s8">S8. 초기 조건: 출발점은 언제까지 영향을 줄까</h3>
+<h4>1. 도착점은 바꾸지 않고, 가는 길만 바꾼다</h4>
+<p>이론해에서 초기 조건은 계수 \(b_n\)에만 들어 있고, 모든 모드가 지수적으로 사라집니다. 어느 한쪽 끝이라도 온도 고정이나 대류(Bi &gt; 0)이면 정상 상태는 초기 조건과 상관없습니다.</p>
+<p>영상 문제에서 처음 온도만 "모두 1"로 바꾼 가운데 온도 \(u(0.5, t)\)입니다.</p>
+<div class="tbl many">
+<table>
+<thead><tr><th scope="col">\(t\)</th><th scope="col">0</th><th scope="col">0.1</th><th scope="col">0.3</th><th scope="col">0.5</th><th scope="col">1</th></tr></thead>
+<tbody>
+<tr><th scope="row">직선에서 출발(영상)</th><td class="num">1.8591</td><td class="num">1.9361</td><td class="num">1.9775</td><td class="num">1.9832</td><td class="num">1.9841</td></tr>
+<tr><th scope="row">모두 1에서 출발</th><td class="num">1.0000</td><td class="num">1.5284</td><td class="num">1.9208</td><td class="num">1.9753</td><td class="num">1.9841</td></tr>
+</tbody>
+</table>
+</div>
+<figure>
+<svg class="fig" viewBox="0 0 640 345" role="img" aria-label="가운데 온도의 시간 변화. 직선에서 출발하면 1.8591에서, 모두 1에서 출발하면 1에서 시작해 둘 다 1.9841에 도착한다.">
+<text x="70" y="28" style="text-anchor:start;font-size:20px;">가운데 온도 u(0.5, t)</text>
+<line x1="70" y1="285" x2="470" y2="285" stroke="#e3e7ef" stroke-width="1.5"/><text x="60" y="292" style="text-anchor:end;font-size:19px;">1</text>
+<line x1="70" y1="187.5" x2="470" y2="187.5" stroke="#e3e7ef" stroke-width="1.5"/><text x="60" y="194.5" style="text-anchor:end;font-size:19px;">1.5</text>
+<line x1="70" y1="90" x2="470" y2="90" stroke="#e3e7ef" stroke-width="1.5"/><text x="60" y="97" style="text-anchor:end;font-size:19px;">2</text>
+<text x="70" y="313" style="font-size:19px;">0</text>
+<text x="170" y="313" style="font-size:19px;">0.25</text>
+<text x="270" y="313" style="font-size:19px;">0.5</text>
+<text x="370" y="313" style="font-size:19px;">0.75</text>
+<text x="470" y="313" style="font-size:19px;">1</text>
+<text x="470" y="339" style="text-anchor:end;font-size:19px;">시간 t</text>
+<polyline points="70,117.5 72,116.5 74,115.5 76,114.5 78,113.6 80,112.6 82,111.7 84,110.9 86,110 88,109.2 90,108.4 92,107.7 94,107 96,106.3 98,105.7 100,105.1 102,104.5 104,104 106,103.4 108,102.9 110,102.5 112,102 114,101.6 116,101.2 118,100.8 120,100.4 122,100.1 124,99.7 126,99.4 128,99.1 130,98.8 132,98.5 134,98.3 136,98 138,97.8 140,97.6 142,97.3 144,97.1 146,96.9 148,96.8 150,96.6 152,96.4 154,96.3 156,96.1 158,96 160,95.8 162,95.7 164,95.6 166,95.4 168,95.3 170,95.2 172,95.1 174,95 176,94.9 178,94.8 180,94.8 182,94.7 184,94.6 186,94.5 188,94.5 190,94.4 192,94.3 194,94.3 196,94.2 198,94.2 200,94.1 202,94.1 204,94 206,94 208,93.9 210,93.9 212,93.8 214,93.8 216,93.8 218,93.7 220,93.7 222,93.7 224,93.7 226,93.6 228,93.6 230,93.6 232,93.6 234,93.5 236,93.5 238,93.5 240,93.5 242,93.5 244,93.4 246,93.4 248,93.4 250,93.4 252,93.4 254,93.4 256,93.3 258,93.3 260,93.3 262,93.3 264,93.3 266,93.3 268,93.3 270,93.3 272,93.3 274,93.3 276,93.2 278,93.2 280,93.2 282,93.2 284,93.2 286,93.2 288,93.2 290,93.2 292,93.2 294,93.2 296,93.2 298,93.2 300,93.2 302,93.2 304,93.2 306,93.2 308,93.2 310,93.2 312,93.2 314,93.2 316,93.2 318,93.1 320,93.1 322,93.1 324,93.1 326,93.1 328,93.1 330,93.1 332,93.1 334,93.1 336,93.1 338,93.1 340,93.1 342,93.1 344,93.1 346,93.1 348,93.1 350,93.1 352,93.1 354,93.1 356,93.1 358,93.1 360,93.1 362,93.1 364,93.1 366,93.1 368,93.1 370,93.1 372,93.1 374,93.1 376,93.1 378,93.1 380,93.1 382,93.1 384,93.1 386,93.1 388,93.1 390,93.1 392,93.1 394,93.1 396,93.1 398,93.1 400,93.1 402,93.1 404,93.1 406,93.1 408,93.1 410,93.1 412,93.1 414,93.1 416,93.1 418,93.1 420,93.1 422,93.1 424,93.1 426,93.1 428,93.1 430,93.1 432,93.1 434,93.1 436,93.1 438,93.1 440,93.1 442,93.1 444,93.1 446,93.1 448,93.1 450,93.1 452,93.1 454,93.1 456,93.1 458,93.1 460,93.1 462,93.1 464,93.1 466,93.1 468,93.1 470,93.1" fill="none" stroke="#1865F2" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="70,285 72,284 74,282.9 76,280.8 78,277 80,271.7 82,265.5 84,258.7 86,251.7 88,244.7 90,237.8 92,231.1 94,224.6 96,218.4 98,212.5 100,206.8 102,201.3 104,196.1 106,191.2 108,186.5 110,182 112,177.7 114,173.6 116,169.7 118,166 120,162.5 122,159.2 124,156 126,153 128,150.1 130,147.4 132,144.7 134,142.3 136,139.9 138,137.6 140,135.5 142,133.4 144,131.5 146,129.7 148,127.9 150,126.2 152,124.6 154,123.1 156,121.7 158,120.3 160,119 162,117.7 164,116.5 166,115.4 168,114.3 170,113.3 172,112.3 174,111.4 176,110.5 178,109.7 180,108.9 182,108.1 184,107.4 186,106.7 188,106.1 190,105.4 192,104.8 194,104.3 196,103.7 198,103.2 200,102.7 202,102.3 204,101.8 206,101.4 208,101 210,100.6 212,100.3 214,99.9 216,99.6 218,99.3 220,99 222,98.7 224,98.4 226,98.2 228,97.9 230,97.7 232,97.5 234,97.3 236,97.1 238,96.9 240,96.7 242,96.5 244,96.3 246,96.2 248,96 250,95.9 252,95.8 254,95.6 256,95.5 258,95.4 260,95.3 262,95.2 264,95.1 266,95 268,94.9 270,94.8 272,94.7 274,94.6 276,94.6 278,94.5 280,94.4 282,94.4 284,94.3 286,94.2 288,94.2 290,94.1 292,94.1 294,94 296,94 298,94 300,93.9 302,93.9 304,93.8 306,93.8 308,93.8 310,93.7 312,93.7 314,93.7 316,93.6 318,93.6 320,93.6 322,93.6 324,93.5 326,93.5 328,93.5 330,93.5 332,93.5 334,93.4 336,93.4 338,93.4 340,93.4 342,93.4 344,93.4 346,93.4 348,93.3 350,93.3 352,93.3 354,93.3 356,93.3 358,93.3 360,93.3 362,93.3 364,93.3 366,93.3 368,93.2 370,93.2 372,93.2 374,93.2 376,93.2 378,93.2 380,93.2 382,93.2 384,93.2 386,93.2 388,93.2 390,93.2 392,93.2 394,93.2 396,93.2 398,93.2 400,93.2 402,93.2 404,93.2 406,93.2 408,93.1 410,93.1 412,93.1 414,93.1 416,93.1 418,93.1 420,93.1 422,93.1 424,93.1 426,93.1 428,93.1 430,93.1 432,93.1 434,93.1 436,93.1 438,93.1 440,93.1 442,93.1 444,93.1 446,93.1 448,93.1 450,93.1 452,93.1 454,93.1 456,93.1 458,93.1 460,93.1 462,93.1 464,93.1 466,93.1 468,93.1 470,93.1" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="70" cy="117.5" r="6" fill="#1865F2" stroke="#fff" stroke-width="2"/>
+<circle cx="70" cy="285" r="6" fill="#c2410c" stroke="#fff" stroke-width="2"/>
+<circle cx="470" cy="93.1" r="6" fill="#333" stroke="#fff" stroke-width="2"/>
+<text x="482" y="100.1" style="text-anchor:start;font-size:20px;">정상 1.9841</text>
+<text x="150" y="164.1" style="text-anchor:start;font-size:20px;">모두 1에서 출발</text>
+<text x="94" y="76.4" style="text-anchor:start;font-size:20px;">직선에서 출발</text>
+</svg>
+<figcaption>출발점이 다른 두 막대의 가운데 온도입니다. 길은 다르지만 같은 정상 온도 1.9841에 도착합니다.</figcaption>
+</figure>
+<p>예외는 <a href="#s7">보충&nbsp;S7</a>의 양쪽 단열입니다. 이때는 처음 온도의 평균이 끝까지 남습니다.</p>
+<h4>2. 확산은 뾰족한 것부터 지운다</h4>
+<p>\(n\)번째 모드는 \(e^{-n^2\pi^2t}\)으로 사라지므로 촘촘한 모양일수록 빨리 없어집니다. 처음 온도가 계단처럼 끊어져 있어도 \(t &gt; 0\)이면 바로 매끈해집니다.</p>
+<p>거꾸로, 지금 온도만 보고 처음 온도를 되찾는 것은 아주 어렵습니다. 지워진 모드를 되살리려면 \(e^{+n^2\pi^2t}\)을 곱해야 해서 작은 측정 오차도 크게 불어납니다.</p>
+<h4>3. 초기 조건과 경계 조건이 어긋날 때</h4>
+<p>온도 0인 막대의 왼쪽 벽을 갑자기 1로 만들면(앱 ⑦) \(x=0\), \(t=0\)에서 두 조건이 서로 다른 값을 말합니다. 문제가 잘못된 것은 아닙니다. 다만 처음 순간 벽의 기울기가 무한히 커서 계산 초기의 오차가 큽니다. FDM, 크랭크–니콜슨, \(r=0.1\)의 최대 오차입니다.</p>
+<div class="tbl">
+<table>
+<thead><tr><th scope="col">\(N\)</th><th scope="col">\(t = 0.004\)</th><th scope="col">\(t = 0.02\)</th><th scope="col">\(t = 0.1\)</th></tr></thead>
+<tbody>
+<tr><th scope="row">10</th><td class="num">2.33 × 10⁻²</td><td class="num">6.52 × 10⁻³</td><td class="num">6.06 × 10⁻⁴</td></tr>
+<tr><th scope="row">20</th><td class="num">7.97 × 10⁻³</td><td class="num">1.68 × 10⁻³</td><td class="num">1.52 × 10⁻⁴</td></tr>
+<tr><th scope="row">40</th><td class="num">2.11 × 10⁻³</td><td class="num">4.22 × 10⁻⁴</td><td class="num">3.77 × 10⁻⁵</td></tr>
+</tbody>
+</table>
+</div>
+<p>시간이 지나면 오차는 저절로 작아집니다. 초기의 온도가 중요하면 벽 근처 격자를 촘촘히 하고, 처음의 \(\Delta t\)를 작게 하고, 크랭크–니콜슨 대신 음해법으로 몇 걸음 시작합니다(<a href="#s3">보충&nbsp;S3</a>).</p>
+<h4>4. 코드에 넣는 법</h4>
+<p>FDM과 FEM은 절점에서의 처음 온도를, FVM은 셀의 평균을 쓰는 것이 원칙입니다. 앱은 셀 중심의 값을 씁니다. 직선이거나 셀 안에서 일정하면 평균과 같습니다. 끊어진 점에 절점이 놓이면 양쪽의 평균을 씁니다.</p>
+
+<h3 id="s9">S9. 내 계산을 믿어도 될까: 확인하는 순서</h3>
+<ol>
+<li>시간 오차와 공간 오차를 따로 봅니다. \(\Delta t\)만 반으로 줄이고, 그다음 \(h\)만 반으로 줄입니다.</li>
+<li>줄어드는 비를 봅니다. 음해법은 ÷2, 크랭크–니콜슨과 공간은 ÷4가 나와야 합니다.</li>
+<li>비가 1에 가까우면 다른 쪽 오차가 더 크다는 뜻입니다. 그쪽을 줄입니다.</li>
+<li>오래 계산한 답이 정상 해와 맞는지 봅니다.</li>
+<li>쌓인 열 = 들어온 열 − 나간 열 + 생긴 열인지 봅니다.</li>
+</ol>
+<p><strong>비용 비교.</strong> \(N=100\)으로 \(t=0.5\)까지 계산할 때, 양해법은 \(\Delta t\le 0.00005\)라서 10,000걸음이 필요합니다.</p>
+<div class="eq">
+\[
+  \begin{gathered}
+  \Delta t\le\frac{h^2}{2}=\frac{0.01^2}{2}=0.00005 \\[6pt]
+  \frac{0.5}{0.00005}=10{,}000
+  \end{gathered}
+\]
+</div>
+<p>크랭크–니콜슨을 \(\Delta t=0.01\)로 쓰면 50걸음입니다. 한 걸음의 계산은 양해법이 더 간단합니다.</p>
+</section>
+
+<section>
+<h2>함께 생각해 볼 질문</h2>
+<ol>
+<li>\(\varepsilon\)은 그대로 두고 \(\alpha\)만 2배로 하면 정상 상태의 온도와 도착하는 시간은 각각 어떻게 될까?</li>
+<li>양해법에서 \(h\)를 1/10로 줄이면 같은 시각까지의 총 계산량은 몇 배가 될까?</li>
+<li>앱의 ④에서 \(r\)을 10에서 1로 줄이면 출렁임이 사라질까?</li>
+<li>겨울에 두꺼운 이불을 덮은 몸은 온도 고정, 단열, 대류 가운데 어느 경계 조건에 가까울까?</li>
+</ol>
+</section>
+
+<section>
+<h2>영상에 덧붙이는 설명</h2>
+<ul>
+<li>10절의 첫째 표에서 FVM은 음해법의 오차가 크랭크–니콜슨보다 작습니다. 이 조건에서는 음해법의 시간 오차와 FVM의 공간 오차가 일부 서로 지워지기 때문입니다. 시간 정확도는 10절의 둘째 표처럼 격자를 고정하고 비교해야 합니다.</li>
+<li>안정 한계 1/2과 1/6은 칸이 아주 많을 때의 값입니다(<a href="#s2">보충&nbsp;S2</a>).</li>
+<li>영상은 양 끝 온도 고정과 직선의 처음 온도만 다룹니다. 다른 경계 조건과 초기 조건, 앱, "보충"은 영상에 없는 내용입니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>참고 문헌</h2>
+<ol>
+<li>J. Crank, P. Nicolson, "A practical method for numerical evaluation of solutions of partial differential equations of the heat-conduction type," Proc. Cambridge Philos. Soc. 43, 50–67 (1947).</li>
+<li>R. Rannacher, "Finite element solution of diffusion problems with irregular data," Numerische Mathematik 43, 309–327 (1984).</li>
+<li>F. P. Incropera 외, Fundamentals of Heat and Mass Transfer, 부록 A(열확산 계수의 대략값).</li>
+</ol>
+</section>
+
+</main>
+
+<footer>
+<p>Engineering Academy © Prof. See Jo Kim</p>
+</footer>
+
+<script src="/visitor.js" defer></script>
+</body>
+</html>
