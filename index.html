@@ -7,6 +7,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Engineering Academy | Prof. See Jo Kim ( 김시조 )</title>
+<meta name="description" content="김시조 교수의 공학 강의입니다. 수치해석, 전산유체역학, ROS 2와 자율주행 로봇, 인공지능, 공학수학을 영상과 실험 앱으로 배웁니다.">
+<link rel="canonical" href="https://seejokim.org/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Engineering Academy | 김시조 교수의 공학 강의">
+<meta property="og:description" content="김시조 교수의 공학 강의입니다. 수치해석, 전산유체역학, ROS 2와 자율주행 로봇, 인공지능, 공학수학을 영상과 실험 앱으로 배웁니다.">
+<meta property="og:url" content="https://seejokim.org/">
+<meta property="og:image" content="https://i.ytimg.com/vi/rI48hcEB1yw/hqdefault.jpg">
 
 <style>
 
@@ -119,6 +126,46 @@ text-decoration:none;
 border-radius:6px;
 }
 
+/* NEW LECTURES */
+
+.new a{
+display:block;
+background:white;
+border-radius:12px;
+overflow:hidden;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+color:#444;
+text-decoration:none;
+transition:0.25s;
+word-break:keep-all;
+}
+
+.new a:hover{
+transform:translateY(-5px);
+}
+
+.new img{
+display:block;
+width:100%;
+height:auto;
+aspect-ratio:16/9;
+object-fit:cover;
+background:#dde3ee;
+}
+
+.new span{
+display:block;
+padding:14px 18px 20px;
+line-height:1.5;
+}
+
+.new strong{
+display:block;
+color:#1a4fc4;
+font-size:18px;
+margin-bottom:4px;
+}
+
 /* VIDEO */
 
 .video{
@@ -163,6 +210,7 @@ padding:40px;
 <nav>
 
 <a href="/">Home</a>
+<a href="#new">New</a>
 <a href="#courses">Courses</a>
 <a href="#videos">Lectures</a>
 <a href="https://github.com/seejokim1">GitHub</a>
@@ -181,7 +229,58 @@ padding:40px;
 
 <div class="container">
 
-<h2 id="courses">Courses</h2>
+<h2 id="new">New Lectures</h2>
+
+<div class="grid new">
+
+<a href="Eng_Math/divergence-theorem.html">
+<img src="https://i.ytimg.com/vi/rI48hcEB1yw/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
+<span><strong>소의 겉면만 스캔하면 부피가 나올까?</strong>발산 정리 · 실험 앱</span>
+</a>
+
+<a href="Eng_Math/leaf-vorticity.html">
+<img src="https://i.ytimg.com/vi/mbhQNfCWMII/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
+<span><strong>나뭇잎을 떨어뜨리면 회전할까?</strong>회전하는 유동과 curl · 실험 앱</span>
+</a>
+
+<a href="Eng_Math/eraser-matrix.html">
+<img src="https://i.ytimg.com/vi/YLdSjrBc5No/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
+<span><strong>지우개로 보는 벡터와 행렬</strong>행렬은 공간을 바꾸는 기계 · 실험 앱</span>
+</a>
+
+<a href="Eng_Math/stokes.html">
+<img src="https://i.ytimg.com/vi/bdTkoxoL9IQ/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
+<span><strong>둘레를 한 바퀴 돌면 넓이가 나온다?</strong>그린 정리에서 스토크스 정리까지</span>
+</a>
+
+<a href="numerical-analysis/fdm-fem-fvm.html">
+<img src="https://i.ytimg.com/vi/aceKi7Ii4nA/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
+<span><strong>같은 문제, 세 가지 길</strong>FDM · FEM · FVM 비교 · 실험 앱</span>
+</a>
+
+<a href="AI/mcp-cae.html">
+<img src="https://i.ytimg.com/vi/ex2aLrS7AyA/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
+<span><strong>MCP로 연결하는 CAE 기술의 진화</strong>인공지능과 공학 해석</span>
+</a>
+
+<a href="AI/ai-winter.html">
+<img src="https://i.ytimg.com/vi/zEYIW5MFQc4/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
+<span><strong>인공지능의 겨울은 어떻게 끝났나</strong>인공지능의 역사</span>
+</a>
+
+<a href="cfd/cross-cup-relative-motion.html">
+<img src="https://i.ytimg.com/vi/val7ozkrKC0/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
+<span><strong>돌리는 쪽을 바꾸면 흐름도 같을까?</strong>찻잔 속 십자가와 상대 운동</span>
+</a>
+
+<a href="robotics/">
+<img src="https://i.ytimg.com/vi/TkVuIkIUYcI/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">
+<span><strong>로봇 강의 모음</strong>ROS 2 설치부터 자율주행과 휴머노이드까지</span>
+</a>
+
+</div>
+
+<h2 id="courses" style="margin-top:70px">Courses</h2>
 
 <div class="grid">
 
