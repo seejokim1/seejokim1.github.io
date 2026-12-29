@@ -48,6 +48,17 @@ Prof. See Jo Kim (김시조)의 공학수학 강의입니다.
 - 강의 영상: https://www.youtube.com/watch?v=rI48hcEB1yw
 - 유튜브 채널: [Engineering Academy by Prof. See Jo Kim](https://www.youtube.com/@SeeJo-Kim)
 
+## 기계진동과 전기회로, 하나의 방정식
+
+자동차 서스펜션과 RLC 회로는 왜 똑같이 움직일까
+
+용수철에 매단 물체와 RLC 회로가 같은 미분방정식을 따른다는 것을 보고, 그 식을 푸는 강의입니다. 방정식 세우기와 기계–전기 짝짓기부터 제차해의 세 가지 경우, 복소수화, 공진, 근의 자리까지 예제로 따라갑니다. 공학수학을 배우는 학부생을 위한 강의입니다. 기계와 회로를 나란히 움직여 보는 실험 앱과 수학 보충이 들어 있습니다. 영상은 Python Manim 애니메이션이고, 내레이션은 AI 음성으로 만들었습니다.
+
+- 강의 페이지: https://seejokim.org/Eng_Math/vibration-circuit.html
+- 실험 앱: https://seejokim.org/Eng_Math/vibration-circuit.html#app
+- 강의 영상: https://www.youtube.com/watch?v=Vhy1ZIl3oVs
+- 유튜브 채널: [Engineering Academy by Prof. See Jo Kim](https://www.youtube.com/@SeeJo-Kim)
+
 ## 라플라스 변환, 미분방정식을 대수로 푼다
 
 x = x_h + x_p와 같은 답, 다른 길
