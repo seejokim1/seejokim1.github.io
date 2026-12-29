@@ -306,7 +306,7 @@ pre{ white-space:pre-wrap; font-size:9.5pt; }
 <p class="key">순서는 언어 → 저장소 → 설치 → 환경 → 확인입니다</p>
 
 <p>ROS 2를 처음 설치하는 로봇공학·기계공학 학부생과 대학원 신입생을 위한 강의입니다. 명령은 2026년 12월 29일에 공식 문서와 맞추었습니다.</p>
-<p>먼저 볼 강의: <a href="virtual-machine.html">가상머신, 로봇연구에 왜 필요한가</a><br>다음 강의(영상): <a href="https://www.youtube.com/watch?v=ro65aKoyWgE" target="_blank" rel="noopener">가제보(Gazebo) 5분 만에 설치하기</a><br>전체 목록: <a href="./">로봇 강의 모음</a><br>바로 가기: <a href="#app">연습 앱</a>, <a href="#more">보충</a></p>
+<p>먼저 볼 강의: <a href="virtual-machine.html">가상머신, 로봇연구에 왜 필요한가</a><br>다음 강의(영상): <a href="https://www.youtube.com/watch?v=ro65aKoyWgE" target="_blank" rel="noopener">가제보(Gazebo) 5분 만에 설치하기</a> · <a href="gazebo-install.html">강의 페이지</a><br>전체 목록: <a href="./">로봇 강의 모음</a><br>바로 가기: <a href="#app">연습 앱</a>, <a href="#more">보충</a></p>
 
 <section>
 <h2>영상 목차</h2>
@@ -543,7 +543,7 @@ cd ~/ros2_ws
 colcon build
 source install/setup.bash</code></pre></div>
 <p>의존성 오류가 나면 <code>grep Suites /etc/apt/sources.list.d/ubuntu.sources</code>의 결과에 <code>noble-updates</code>와 <code>noble-backports</code>가 있는지 봅니다.</p>
-<p>3) 가제보를 설치합니다: <a href="https://www.youtube.com/watch?v=ro65aKoyWgE" target="_blank" rel="noopener">다음 강의(영상)</a></p>
+<p>3) 가제보를 설치합니다: <a href="https://www.youtube.com/watch?v=ro65aKoyWgE" target="_blank" rel="noopener">다음 강의(영상)</a> · <a href="gazebo-install.html">강의 페이지</a></p>
 
 <h3 id="r5">R5. (보충) 메시지는 정말 다 도착할까: QoS</h3>
 <p>talker와 listener가 잘 통한다고 로봇에서도 늘 그런 것은 아닙니다. 무선이 나쁘면 메시지가 사라집니다. ROS 2는 토픽마다 "얼마나 확실하게 보낼지"를 고르게 합니다. 이것이 QoS(서비스 품질)입니다.</p>
