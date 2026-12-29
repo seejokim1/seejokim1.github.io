@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROS 1 vs ROS 2, 아키텍처의 도약 | Engineering Academy</title>
+<meta name="description" content="ROS 2로 바뀐 까닭과 달라진 구조를 설명하는 강의. roscore가 없어진 분산 구조, DDS, QoS, 보안, 실시간 제어를 비교 실험 앱으로 익힙니다.">
+<style>
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+background:#f4f6f9;
+color:#333;
+}
+
+header{
+background:#1865F2;
+color:white;
+text-align:center;
+padding:40px;
+word-break:keep-all;
+}
+
+header h1{
+margin:0;
+font-size:40px;
+}
+
+header p{
+margin:10px;
+}
+
+nav{
+background:white;
+text-align:center;
+padding:15px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+nav a{
+display:inline-block;
+margin:0 20px;
+text-decoration:none;
+font-weight:bold;
+color:#333;
+}
+
+nav a:hover{
+color:#1865F2;
+}
+
+/* 본문: 사이트의 카드 모양 */
+main{
+box-sizing:border-box;
+width:90%;
+max-width:800px;
+margin:40px auto 0;
+padding:40px 40px 30px;
+background:white;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+line-height:1.8;
+word-break:keep-all;
+overflow-wrap:break-word;
+}
+
+main h2{
+margin:36px 0 10px;
+font-size:24px;
+line-height:1.4;
+color:#1865F2;
+}
+
+main a{
+color:#1865F2;
+}
+
+main li{
+margin:6px 0;
+}
+
+/* 영상: 화면 폭에 맞춰 16:9 */
+.video iframe{
+display:block;
+width:100%;
+aspect-ratio:16/9;
+border:0;
+border-radius:6px;
+}
+
+/* 영상 목차 */
+.toc{
+list-style:none;
+margin:0;
+padding:0;
+}
+
+.toc a{
+display:flex;
+gap:14px;
+padding:4px 0;
+text-decoration:none;
+}
+
+.toc a:hover{
+text-decoration:underline;
+}
+
+.toc .t{
+flex:0 0 2.6em;
+text-align:right;
+font-weight:bold;
+font-variant-numeric:tabular-nums;
+}
+
+/* 좁은 화면에서는 긴 수식과 표만 옆으로 밀어 본다 */
+.eq, .tbl{
+overflow-x:auto;
+overflow-y:hidden;
+padding:4px 0;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+line-height:1.5;
+}
+
+th, td{
+padding:10px 12px;
+border-bottom:1px solid #d9dee6;
+text-align:left;
+}
+
+th{
+border-bottom:2px solid #1865F2;
+}
+
+.num{
+white-space:nowrap;
+}
+
+thead td{
+border-bottom:2px solid #1865F2;
+}
+
+tbody th{
+font-weight:normal;
+border-bottom:1px solid #d9dee6;
+}
+
+main h4{
+margin:24px 0 6px;
+font-size:17px;
+line-height:1.4;
+}
+
+/* 코드: 긴 줄은 상자 안에서 옆으로 밀어 본다 */
+code{
+font-family:Consolas, Menlo, monospace;
+font-size:0.92em;
+background:#eef2f8;
+padding:1px 5px;
+border-radius:4px;
+overflow-wrap:anywhere;
+}
+
+pre{
+margin:16px 0;
+padding:14px 16px;
+background:#eef2f8;
+border-radius:6px;
+overflow-x:auto;
+line-height:1.55;
+font-size:15px;
+}
+
+pre code{
+padding:0;
+background:none;
+overflow-wrap:normal;
+}
+
+/* 그림 */
+figure{
+margin:16px 0;
+text-align:center;
+}
+
+figcaption{
+margin-top:8px;
+font-size:15px;
+line-height:1.5;
+}
+
+.fig{
+display:block;
+width:100%;
+max-width:640px;
+height:auto;
+margin:0 auto;
+}
+
+.sq{ max-width:480px; }
+.fig text{ font-size:22px; text-anchor:middle; fill:#333; }
+.fig .left{ text-anchor:start; }
+.fig .big{ font-weight:bold; }
+.fig .val{ font-weight:bold; fill:#1865F2; }
+
+/* 수식 안의 한글은 본문 글꼴로 */
+mjx-utext{ font-family:Arial, Helvetica, sans-serif !important; }
+
+/* 짧은 명령은 중간에서 끊지 않는다 */
+.nb, td:nth-child(2):not(:last-child) code{ white-space:nowrap; }
+
+/* 핵심 한 문장 */
+.key{
+margin:20px 0;
+padding:14px 16px;
+background:#eef2f8;
+border-radius:6px;
+text-align:center;
+font-size:20px;
+font-weight:bold;
+}
+
+footer{
+margin-top:60px;
+background:#222;
+color:white;
+text-align:center;
+padding:30px;
+}
+
+/* 맨 앞의 알림 */
+.alert{
+margin:0 0 28px;
+padding:16px 20px;
+background:#fff4e5;
+border:2px solid #c2410c;
+border-radius:8px;
+}
+
+main .alert h2{ margin:0 0 6px; color:#b03a09; }
+.alert p, .alert ul{ margin:8px 0; }
+
+/* 코드 상자와 복사 버튼 */
+.code{ margin:16px 0; border-radius:6px; background:#eef2f8; overflow:hidden; }
+.code .bar{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 8px 6px 16px; background:#dbe4f3; font-size:14px; line-height:1.4; }
+.code pre{ margin:0; border-radius:0; }
+.copy{ min-width:84px; padding:6px 12px; border:1px solid #1865F2; border-radius:6px; background:white; color:#1865F2; font:inherit; font-weight:bold; cursor:pointer; }
+.copy:hover{ background:#1865F2; color:white; }
+a:focus-visible, .copy:focus-visible, pre:focus-visible{ outline:3px solid #f59e0b; outline-offset:-2px; }
+
+@media (max-width:600px){
+header{ padding:30px 15px; }
+header h1{ font-size:28px; }
+nav a{ margin:4px 10px; }
+main{ width:94%; padding:12px 12px 20px; }
+table{ font-size:90%; }
+th, td{ padding:8px 4px; }
+.eq{ font-size:77%; }
+main ol, main ul:not(.toc){ padding-left:24px; }
+pre{ padding:12px; font-size:13px; }
+}
+
+/* 인쇄: A4, 메뉴와 바닥글과 영상은 빼고 흰 바탕에 찍는다 */
+@page{ size:A4; margin:20mm; }
+@media print{
+body{ background:white; font-size:11pt; }
+nav, footer, .video iframe{ display:none; }
+header{ background:none; color:black; padding:0; }
+header h1{ font-size:20pt; }
+main{ width:auto; max-width:none; margin:0; padding:0; border-radius:0; box-shadow:none; line-height:1.6; }
+main h2{ color:black; font-size:14pt; break-after:avoid; }
+mjx-container[display="true"]{ margin:0.5em 0 !important; }
+.eq, .tbl, li, figure, pre{ break-inside:avoid; }
+pre{ white-space:pre-wrap; font-size:9.5pt; }
+.code .bar{ display:none; }
+.alert, .code{ break-inside:avoid; }
+}
+</style>
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      tags: 'ams'
+    }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+
+<header>
+<h1>ROS 1 vs ROS 2, 아키텍처의 도약</h1>
+<p>ROS 2로 바뀐 까닭과 달라진 구조</p>
+<p>Prof. See Jo Kim (김시조)</p>
+</header>
+
+<nav>
+<a href="https://seejokim.org/">Home</a>
+<a href="https://seejokim.org/robotics/">Robotics</a>
+<a href="https://github.com/seejokim1">GitHub</a>
+<a href="https://scholar.google.com/citations?user=F7zQCZsAAAAJ">Research</a>
+<a href="https://www.youtube.com/@SeeJo-Kim">YouTube</a>
+</nav>
+
+<main>
+
+<div class="alert" role="note">
+<h2>지금 새로 시작한다면 ROS 2입니다</h2>
+<p>ROS 1의 마지막 버전인 Noetic은 <strong>2025년 5월 31일에 공식 지원이 끝났습니다.</strong> 보안 수정도, 오류 수정도 더 나오지 않습니다. 영상은 학부생의 간단한 연구에는 ROS 1도 괜찮다고 했지만, 지금은 권하지 않습니다. ROS 1은 이미 ROS 1로 만든 로봇을 관리할 때만 씁니다.</p>
+</div>
+
+<div class="video">
+<iframe src="https://www.youtube.com/embed/25aqxXoJd8g" title="강의 영상: ROS 1 vs ROS 2, 아키텍처의 도약" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<p>영상 주소: <a href="https://www.youtube.com/watch?v=25aqxXoJd8g" target="_blank" rel="noopener">https://www.youtube.com/watch?v=25aqxXoJd8g</a> (공개일 2026-09-24, 9분 24초)</p>
+</div>
+
+<p class="key">가장 큰 변화는 roscore가 없어진 것입니다</p>
+
+<p>ROS 2를 막 설치한 학생과 ROS 1을 써 본 연구자를 위한 강의입니다. 버전과 지원 상태는 2026년 12월 29일에 확인했습니다.</p>
+<p>먼저 볼 강의: <a href="ros2-install.html">ROS 2 설치, 5분 안에 끝내기</a><br>다음 강의(영상): <a href="https://www.youtube.com/watch?v=R61dNPJ1-Cs" target="_blank" rel="noopener">ROS 2 Jazzy, AMR 노드 설계와 rclpy 실전</a><br>전체 목록: <a href="./">로봇 강의 모음</a><br>바로 가기: <a href="#app">연습 앱</a>, <a href="#more">보충</a></p>
+
+<section>
+<h2>영상 목차</h2>
+<p>시간을 누르면 유튜브가 새 탭에서 그 장면부터 열립니다.</p>
+<ul class="toc">
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=0s" target="_blank" rel="noopener"><span class="t">0:00</span><span>여는 말</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=26s" target="_blank" rel="noopener"><span class="t">0:26</span><span>내 로봇은 실험실 밖으로 나갈 준비가 됐을까</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=55s" target="_blank" rel="noopener"><span class="t">0:55</span><span>오늘 살펴볼 다섯 가지</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=77s" target="_blank" rel="noopener"><span class="t">1:17</span><span>① ROS 1의 전제와 한계</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=114s" target="_blank" rel="noopener"><span class="t">1:54</span><span>지금의 로봇에게 필요한 것</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=148s" target="_blank" rel="noopener"><span class="t">2:28</span><span>② 중앙 마스터를 없앤 분산 구조</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=208s" target="_blank" rel="noopener"><span class="t">3:28</span><span>DDS란 무엇인가</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=240s" target="_blank" rel="noopener"><span class="t">4:00</span><span>③ 운영체제, 빌드, launch 파일의 변화</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=282s" target="_blank" rel="noopener"><span class="t">4:42</span><span>코드는 어떻게 달라졌나</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=313s" target="_blank" rel="noopener"><span class="t">5:13</span><span>보안: DDS Security와 SROS2</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=349s" target="_blank" rel="noopener"><span class="t">5:49</span><span>④ QoS와 끊기는 네트워크</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=391s" target="_blank" rel="noopener"><span class="t">6:31</span><span>실시간 제어</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=426s" target="_blank" rel="noopener"><span class="t">7:06</span><span>⑤ 어떤 버전을 써야 할까</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=473s" target="_blank" rel="noopener"><span class="t">7:53</span><span>2025년, ROS 1의 끝</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=495s" target="_blank" rel="noopener"><span class="t">8:15</span><span>옮겨 가는 부담과 ros1_bridge</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=25aqxXoJd8g&amp;t=525s" target="_blank" rel="noopener"><span class="t">8:45</span><span>마무리</span></a></li>
+</ul>
+</section>
+
+<section>
+<h2>1&ensp;왜 새로 만들었나</h2>
+<p>ROS 1은 2007년에 나왔습니다. 그때의 전제는 이랬습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th scope="col"></th><th scope="col">ROS 1이 생각한 로봇</th><th scope="col">지금의 로봇</th></tr></thead>
+<tbody>
+<tr><th scope="row">대수</th><td>한 대</td><td>수십 대가 함께 일한다</td></tr>
+<tr><th scope="row">컴퓨터</th><td>성능 좋은 워크스테이션</td><td>드론에 실린 작은 보드까지</td></tr>
+<tr><th scope="row">네트워크</th><td>끊기지 않는다</td><td>배달 로봇은 와이파이가 닿지 않는 곳을 지난다</td></tr>
+<tr><th scope="row">운영체제</th><td>Ubuntu</td><td>여러 가지</td></tr>
+<tr><th scope="row">쓰는 곳</th><td>대학 실험실</td><td>공장, 거리, 병원</td></tr>
+<tr><th scope="row">보안</th><td>생각하지 않았다</td><td>꼭 필요하다</td></tr>
+</tbody></table></div>
+<p>실험실에서는 훌륭했고 로봇 연구의 표준이 되었습니다. 하지만 이 차이는 고쳐 쓰는 것으로 메울 수 없어 처음부터 새로 만들었습니다.</p>
+</section>
+
+<section id="s2">
+<h2>2&ensp;가장 큰 변화: 가운데 관리자를 없앴다</h2>
+<p><strong>ROS 1:</strong> 모든 노드는 <code>roscore</code>(마스터)에 이름을 등록합니다. 다른 노드를 찾을 때도 마스터에게 묻습니다. 옛날의 전화 교환원과 같습니다.</p>
+<p><strong>ROS 2:</strong> 교환원이 없습니다. 노드가 켜지면 같은 네트워크에 "나 여기 있다"고 알리고, 다른 노드가 답하면서 서로를 직접 찾습니다. 이것을 동적 발견(dynamic discovery)이라 합니다.</p>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 280" role="img" aria-label="왼쪽 ROS 1은 라이다, 주행, 바퀴 노드가 가운데의 roscore에 점선으로 등록하고, 오른쪽 ROS 2는 가운데 관리자 없이 노드들이 직접 이어진 그림.">
+<defs><marker id="arrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<text class="big" x="115" y="22">ROS 1</text>
+<rect x="78" y="43" width="74" height="42" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="115.0" y="71.0">라이다</text>
+<rect x="4" y="229" width="74" height="42" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="41.0" y="257.0">주행</text>
+<rect x="152" y="229" width="74" height="42" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="189.0" y="257.0">바퀴</text>
+<line x1="70" y1="88" x2="32" y2="225" stroke="#1865F2" stroke-width="3" marker-end="url(#arrow1)"/>
+<line x1="80" y1="250" x2="149" y2="250" stroke="#1865F2" stroke-width="3" marker-end="url(#arrow1)"/>
+<rect x="69" y="136" width="92" height="42" rx="6" fill="#fde9d9" stroke="#c2410c" stroke-width="2"/><text class="" x="115.0" y="164.0">roscore</text>
+<line x1="115" y1="86" x2="115" y2="135" stroke="#555" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="62" y1="228" x2="92" y2="180" stroke="#555" stroke-width="2" stroke-dasharray="5 5"/>
+<line x1="172" y1="228" x2="142" y2="180" stroke="#555" stroke-width="2" stroke-dasharray="5 5"/>
+<text class="big" x="365" y="22">ROS 2</text>
+<rect x="328" y="43" width="74" height="42" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="365.0" y="71.0">라이다</text>
+<rect x="254" y="229" width="74" height="42" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="291.0" y="257.0">주행</text>
+<rect x="402" y="229" width="74" height="42" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="439.0" y="257.0">바퀴</text>
+<line x1="320" y1="88" x2="282" y2="225" stroke="#1865F2" stroke-width="3" marker-end="url(#arrow1)"/>
+<line x1="330" y1="250" x2="399" y2="250" stroke="#1865F2" stroke-width="3" marker-end="url(#arrow1)"/>
+<line x1="240" y1="10" x2="240" y2="272" stroke="#cbd5e1" stroke-width="1.5"/>
+</svg>
+<figcaption>그림 1. ROS 1과 ROS 2의 연결. 점선은 roscore에 등록하는 것, 파란 화살표는 메시지입니다.</figcaption>
+</figure>
+<p><strong>영상보다 조금 더 정확하게:</strong> ROS 1에서도 메시지는 마스터를 거치지 않습니다. 마스터는 서로를 소개해 줄 뿐이고, 소개받은 두 노드는 직접 통신합니다. 그래서 roscore가 죽어도 <strong>이미 이어진 통신은 계속됩니다.</strong> 대신 이런 일이 생깁니다.</p>
+<ul>
+<li>새로 켠 노드가 상대를 찾지 못합니다.</li>
+<li>마스터에 모아 둔 파라미터를 읽고 쓸 수 없습니다.</li>
+<li>roscore를 다시 켜도 전에 켜 둔 노드는 새 roscore에 등록되어 있지 않습니다. 결국 모두 다시 켜야 합니다.</li>
+</ul>
+<p><a href="#app">앱</a>의 "연결 실험"에서 직접 해 볼 수 있습니다.</p>
+</section>
+
+<section>
+<h2>3&ensp;DDS: 새 뼈대</h2>
+<p>DDS(Data Distribution Service)는 ROS가 만든 것이 아니라 항공과 국방에서 쓰던 산업 표준 통신 규격입니다. 서로 찾기, 데이터 주고받기, 통신 품질 정하기를 맡습니다.</p>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 366" role="img" aria-label="위에서부터 내 프로그램, 언어별 라이브러리, 공통 라이브러리, 연결 규격, 통신 프로그램이 쌓인 층 그림.">
+<defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="40" y="6" width="400" height="64" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="big" x="240" y="32">내 프로그램</text><text x="240" y="58">라이다 노드, 주행 노드</text>
+<rect x="40" y="78" width="400" height="64" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="big" x="240" y="104">언어별 라이브러리</text><text x="240" y="130">rclpy(파이썬), rclcpp(C++)</text>
+<rect x="40" y="150" width="400" height="64" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="big" x="240" y="176">공통 라이브러리</text><text x="240" y="202">rcl</text>
+<rect x="40" y="222" width="400" height="64" rx="6" fill="#fde9d9" stroke="#c2410c" stroke-width="1.5"/><text class="big" x="240" y="248">연결 규격</text><text x="240" y="274">rmw</text>
+<rect x="40" y="294" width="400" height="64" rx="6" fill="#dbe3ef" stroke="#94a3b8" stroke-width="1.5"/><text class="big" x="240" y="320">통신 프로그램</text><text x="240" y="346">Fast DDS(기본), Cyclone DDS 등</text>
+</svg>
+<figcaption>그림 2. ROS 2의 층. 주황색 rmw 층이 위와 아래를 이어 줍니다.</figcaption>
+</figure>
+<div class="tbl"><table>
+<thead><tr><th scope="col">층</th><th scope="col">예</th></tr></thead>
+<tbody>
+<tr><th scope="row">내 프로그램</th><td>라이다 노드, 주행 노드</td></tr>
+<tr><th scope="row">언어별 라이브러리</th><td>rclpy(파이썬), rclcpp(C++)</td></tr>
+<tr><th scope="row">공통 라이브러리</th><td>rcl</td></tr>
+<tr><th scope="row">연결 규격</th><td>rmw</td></tr>
+<tr><th scope="row">통신 프로그램</th><td>Fast DDS(기본), Cyclone DDS 등</td></tr>
+</tbody></table></div>
+<p>rmw 층 덕분에 내 코드를 고치지 않고 통신 프로그램만 바꿀 수 있습니다. Jazzy의 기본은 Fast DDS입니다.</p>
+</section>
+
+<section>
+<h2>4&ensp;한눈에 비교하기</h2>
+<div class="tbl"><table>
+<thead><tr><th scope="col"></th><th scope="col">ROS 1</th><th scope="col">ROS 2</th></tr></thead>
+<tbody>
+<tr><th scope="row">서로 찾기</th><td>roscore에 등록</td><td>스스로 발견</td></tr>
+<tr><th scope="row">통신</th><td>자체 방식(TCPROS, UDPROS)</td><td>DDS 표준</td></tr>
+<tr><th scope="row">통신 품질</th><td>대기열 크기 정도</td><td>QoS로 자세히 정한다</td></tr>
+<tr><th scope="row">파라미터</th><td>마스터 한곳</td><td>노드마다</td></tr>
+<tr><th scope="row">빌드</th><td>catkin</td><td>colcon과 ament</td></tr>
+<tr><th scope="row">launch 파일</th><td>XML</td><td>파이썬, XML, YAML</td></tr>
+<tr><th scope="row">파이썬</th><td>2, 나중에 3(Noetic)</td><td>3</td></tr>
+<tr><th scope="row">한 프로그램에 노드</th><td>하나</td><td>여러 개</td></tr>
+<tr><th scope="row">보안</th><td>없음</td><td>DDS Security (켜야 한다)</td></tr>
+<tr><th scope="row">지원</th><td>2025년 5월에 끝남</td><td>계속</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>5&ensp;코드는 이렇게 달라졌다</h2>
+<p>ROS 1에서는 이렇게 썼습니다.</p>
+<div class="code"><div class="bar"><span>ROS 1 코드 (파이썬)</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>import rospy
+from std_msgs.msg import String
+
+rospy.init_node('talker')
+pub = rospy.Publisher('chatter', String, queue_size=10)
+rate = rospy.Rate(1)
+while not rospy.is_shutdown():
+    pub.publish(String(data='hello'))
+    rate.sleep()</code></pre></div>
+<p>ROS 2에서는 이렇게 씁니다.</p>
+<div class="code"><div class="bar"><span>ROS 2 코드 (talker.py)</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+
+class Talker(Node):
+    def __init__(self):
+        super().__init__('talker')
+        self.pub = self.create_publisher(String, 'chatter', 10)
+        self.create_timer(1.0, self.tick)
+
+    def tick(self):
+        self.pub.publish(String(data='hello'))
+
+
+rclpy.init()
+rclpy.spin(Talker())</code></pre></div>
+<ul>
+<li>노드가 <strong>객체</strong>가 되었습니다. 필요한 것은 노드가 스스로 갖습니다.</li>
+<li><code>while</code>로 돌리는 대신 타이머가 때맞춰 불러 줍니다. 기다리는 동안 다른 일도 할 수 있습니다.</li>
+<li>노드, 토픽, 서비스라는 <strong>생각은 그대로</strong>입니다. ROS 1을 알면 이름만 새로 익히면 됩니다.</li>
+</ul>
+<p>ROS 2 코드를 <code>talker.py</code>로 저장하면 바로 실행해 볼 수 있습니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+python3 talker.py</code></pre></div>
+<p>다른 터미널에서 확인합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+ros2 topic echo /chatter</code></pre></div>
+</section>
+
+<section>
+<h2>6&ensp;보안</h2>
+<p>ROS 1은 같은 네트워크에 들어온 누구나 로봇에 명령을 보낼 수 있었습니다. ROS 2는 DDS Security 표준과 SROS2 도구로 세 가지를 합니다.</p>
+<ul>
+<li><strong>인증:</strong> 믿을 수 있는 노드인지 확인합니다.</li>
+<li><strong>암호화:</strong> 엿들어도 알 수 없게 합니다.</li>
+<li><strong>접근 제어:</strong> 노드마다 쓸 수 있는 토픽을 정합니다.</li>
+</ul>
+<p><strong>꼭 기억할 점: 저절로 켜져 있지 않습니다.</strong> 설치만 한 ROS 2는 ROS 1처럼 누구나 들을 수 있습니다. 켜는 방법은 <a href="#a4">보충&nbsp;A4</a>에 있습니다.</p>
+</section>
+
+<section>
+<h2>7&ensp;QoS와 실시간</h2>
+<ul>
+<li><strong>QoS:</strong> 토픽마다 통신의 규칙을 정합니다. 명령은 꼭 전달하고, 카메라 영상은 늦느니 버립니다. 자세한 표는 <a href="ros2-install.html#r5">ROS 2 설치 강의의 보충&nbsp;R5</a>에 있습니다.</li>
+<li><strong>실시간:</strong> 로봇의 제어는 평균 속도보다 <strong>가장 늦은 한 번</strong>이 중요합니다. ROS 2는 실시간 제어를 할 수 있게 설계했습니다. 하지만 ROS 2를 쓴다고 저절로 실시간이 되지는 않습니다(<a href="#a3">보충&nbsp;A3</a>).</li>
+</ul>
+</section>
+
+<section>
+<h2>8&ensp;어떤 버전을 써야 할까</h2>
+<div class="tbl"><table>
+<thead><tr><th scope="col">내 상황</th><th scope="col">고를 것</th></tr></thead>
+<tbody>
+<tr><th scope="row">지금 새로 배우거나 새 로봇을 만든다</th><td>ROS 2 Jazzy (Ubuntu 24.04), 2029년 5월까지 지원</td></tr>
+<tr><th scope="row">가장 새로운 버전을 쓰고 싶다</th><td>ROS 2 Lyrical (Ubuntu 26.04), 2031년 5월까지 지원</td></tr>
+<tr><th scope="row">이미 ROS 1로 만든 로봇이 있다</th><td>옮길 계획을 세운다(보충 A5). 그동안은 바깥 네트워크와 떼어 놓는다</td></tr>
+</tbody></table></div>
+<p>이 강의 모음은 Jazzy 기준입니다. 옮기는 방법은 <a href="#a5">보충&nbsp;A5</a>에 있습니다.</p>
+</section>
+
+<section id="app">
+<h2>직접 해 보기: ROS 1과 ROS 2 비교 실험실</h2>
+<p><strong>보충:</strong> 이 앱은 영상에 없는 내용입니다. 진짜 ROS가 아니라 원리를 단순하게 만든 모형입니다.</p>
+
+<h3>이렇게 해 보세요</h3>
+<ol>
+<li>"연결 실험"에서 "roscore 끄기"를 누릅니다. ROS 1의 로봇은 멈추나요?</li>
+<li>이어서 "화면 노드 켜기"를 누릅니다. ROS 1과 ROS 2는 어떻게 다른가요? "roscore 켜기"를 누르면 해결되나요?</li>
+<li>"처음부터"를 누르고 "주행 노드 끄기"를 누릅니다. ROS 2의 로봇도 멈추는 까닭은 무엇인가요(<a href="#a1">보충&nbsp;A1</a>)?</li>
+<li>"끊김과 QoS"에서 신뢰성은 "꼭 전달"인데 왜 사라진 메시지가 있을까요? 대기열을 30개 이상으로 늘려 봅니다(<a href="#a2">보충&nbsp;A2</a>).</li>
+<li>대기열을 100개로 두고 유효 시간을 "1초"로 바꿉니다. 로봇의 속도 명령이라면 어느 쪽이 안전할까요?</li>
+<li>"실시간 제어"에서 간격은 10 ms로 두고 멈추는 시간을 늘립니다. 언제 막대가 넘어지나요(<a href="#a3">보충&nbsp;A3</a>)?</li>
+</ol>
+<div id="ros12-lab"></div>
+<script src="ros12-lab.js"></script>
+</section>
+
+<section>
+<h2>9&ensp;핵심</h2>
+<ul>
+<li>가장 큰 변화는 roscore가 없어진 것입니다.</li>
+<li>생각(노드, 토픽, 서비스)은 그대로이고 코드의 모양이 바뀌었습니다.</li>
+<li>QoS, 보안, 실시간은 저절로 되는 것이 아니라 <strong>내가 정하고 켜는 것</strong>입니다.</li>
+</ul>
+</section>
+
+<section id="more">
+<h2>보충: 영상에 없는 중요한 내용</h2>
+<p>영상에는 없지만 알아 두면 좋은 내용을 모았습니다. 필요한 항목부터 읽어도 됩니다.</p>
+<ul>
+<li><a href="#a1">A1. 관리자가 없어도 로봇은 멈출 수 있다</a></li>
+<li><a href="#a2">A2. "꼭 전달"도 잃을 수 있다</a></li>
+<li><a href="#a3">A3. 실시간은 빠른 것이 아니라 늦지 않는 것</a></li>
+<li><a href="#a4">A4. 보안을 직접 켜 보기</a></li>
+<li><a href="#a5">A5. ros1_bridge는 어디에서 되나</a></li>
+<li><a href="#a6">A6. 분산 구조의 대가</a></li>
+<li><a href="#a7">A7. "여러 운영체제 지원"의 실제</a></li>
+</ul>
+
+<h3 id="a1">A1. (보충) 관리자가 없어도 로봇은 멈출 수 있다</h3>
+<p>영상은 "하나가 죽어도 전체가 멈추지 않는다"고 했습니다. 정확히는 <strong>서로를 찾는 일</strong>에서 약한 고리가 없어졌다는 뜻입니다. 주행 노드처럼 꼭 필요한 노드가 죽으면 ROS 2의 로봇도 멈춥니다. 그래서 따로 준비해야 합니다.</p>
+<ul>
+<li>노드가 죽으면 다시 켜기: launch 파일에서 노드에 <code>respawn=True</code>를 줍니다.</li>
+<li>켜고 끄는 순서 지키기: 준비, 작동, 정지 상태를 갖는 노드(lifecycle node)를 씁니다. Nav2가 이 방식을 씁니다.</li>
+<li>명령이 끊기면 멈추기: 바퀴 쪽 프로그램은 속도 명령이 일정 시간 오지 않으면 스스로 멈추게 만듭니다. <strong>로봇 안전의 기본입니다.</strong></li>
+</ul>
+
+<h3 id="a2">A2. (보충) "꼭 전달"도 잃을 수 있다</h3>
+<p>영상은 신뢰성 정책을 걸면 메시지가 절대 유실되지 않는다고 했습니다. 기본 설정에서는 그렇지 않습니다. 기본 대기열은 <strong>마지막 10개</strong>만 보관합니다. 1초에 10개를 보내고 3초 동안 끊기면 이렇게 됩니다.</p>
+<div class="eq">\[\begin{aligned}
+\text{밀린 메시지} &= 10\times3=30\ \text{개}\\[4pt]
+\text{사라지는 메시지} &= 30-10=20\ \text{개}
+\end{aligned}\]</div>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 116" role="img" aria-label="끊긴 동안 밀린 메시지 30개 가운데 오래된 20개는 사라지고 마지막 10개만 남는 그림.">
+<defs><marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="21.0" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="35.7" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="50.3" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="65.0" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="79.7" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="94.3" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="109.0" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="123.7" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="138.3" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="153.0" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="167.7" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="182.3" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="197.0" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="211.7" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="226.3" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="241.0" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="255.7" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="270.3" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="285.0" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="299.7" y="44" width="12.7" height="34" fill="white" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="314.3" y="44" width="12.7" height="34" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><rect x="329.0" y="44" width="12.7" height="34" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><rect x="343.7" y="44" width="12.7" height="34" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><rect x="358.3" y="44" width="12.7" height="34" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><rect x="373.0" y="44" width="12.7" height="34" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><rect x="387.7" y="44" width="12.7" height="34" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><rect x="402.3" y="44" width="12.7" height="34" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><rect x="417.0" y="44" width="12.7" height="34" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><rect x="431.7" y="44" width="12.7" height="34" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><rect x="446.3" y="44" width="12.7" height="34" fill="#1865F2" stroke="#1865F2" stroke-width="1.5"/><text class="big" x="167" y="30" style="fill:#c2410c">사라짐 20개</text><text class="big" x="387" y="30" style="fill:#1865F2">보관 10개</text><text class="left" x="20" y="106">오래된 것</text><text x="430" y="106">최신</text>
+</svg>
+<figcaption>그림 3. 끊긴 3초 동안 밀린 메시지 30개. 대기열이 10개이면 마지막 10개만 남습니다.</figcaption>
+</figure>
+<p>모두 지키려면 대기열이 아래 값, 곧 30개 이상이어야 합니다.</p>
+<div class="eq">\[\text{대기열}\ \ge\ \text{1초에 보내는 수}\times\text{끊긴 시간}\]</div>
+<p>그런데 모두 지키는 것이 늘 좋을까요? 3초 전의 "앞으로 가라"는 명령이 뒤늦게 도착하면 위험합니다.</p>
+<div class="tbl"><table>
+<thead><tr><th scope="col">데이터</th><th scope="col">알맞은 설정</th></tr></thead>
+<tbody>
+<tr><th scope="row">속도 명령</th><td>대기열은 1개로 짧게, 유효 시간(lifespan)도 짧게</td></tr>
+<tr><th scope="row">기록해야 하는 데이터</th><td>꼭 전달, 대기열은 크게</td></tr>
+<tr><th scope="row">카메라, 라이다</th><td>최선만, 최신 것만</td></tr>
+<tr><th scope="row">지도</th><td>꼭 전달, 늦게 온 노드에도 준다(transient local)</td></tr>
+</tbody></table></div>
+
+<h3 id="a3">A3. (보충) 실시간은 빠른 것이 아니라 늦지 않는 것</h3>
+<p>거꾸로 선 막대를 생각합니다. 길이 \(l\)인 막대가 넘어가기 시작하면 기울기가 아래처럼 커집니다.</p>
+<div class="eq">\[\text{기울기가 커지는 배수}=e^{\,t\sqrt{g/l}}\]</div>
+<p>\(l=0.5\) m를 넣고, 0.3초와 0.5초 멈춘 경우를 계산합니다.</p>
+<div class="eq">\[\begin{aligned}
+\sqrt{\frac{g}{l}} &= \sqrt{\frac{9.8}{0.5}}=4.427\ \text{(1/초)}\\[4pt]
+\text{0.3초:}\quad e^{4.427\times0.3} &= 3.8\ \text{배}\\[4pt]
+\text{0.5초:}\quad e^{4.427\times0.5} &= 9.1\ \text{배}
+\end{aligned}\]</div>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 276" role="img" aria-label="거꾸로 선 막대의 기울기가 0.3초 뒤 3.8배, 0.5초 뒤 9.1배로 커지는 그림.">
+<defs><marker id="arrow4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<line x1="20" y1="211" x2="460" y2="211" stroke="#555" stroke-width="2"/><line x1="80" y1="190" x2="80" y2="38" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/><line x1="80" y1="190" x2="86.8" y2="50.2" stroke="#1865F2" stroke-width="8" stroke-linecap="round"/><path d="M80 190l-16 20h32z" fill="#444"/><text x="80" y="238">처음</text><text class="big" x="80" y="266">1배</text><line x1="230" y1="190" x2="230" y2="38" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/><line x1="230" y1="190" x2="255.8" y2="52.4" stroke="#1865F2" stroke-width="8" stroke-linecap="round"/><path d="M230 190l-16 20h32z" fill="#444"/><text x="230" y="238">0.3초 뒤</text><text class="big" x="230" y="266">3.8배</text><line x1="380" y1="190" x2="380" y2="38" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/><line x1="380" y1="190" x2="440.2" y2="63.6" stroke="#c2410c" stroke-width="8" stroke-linecap="round"/><path d="M380 190l-16 20h32z" fill="#444"/><text x="380" y="238">0.5초 뒤</text><text class="big" x="380" y="266">9.1배</text>
+</svg>
+<figcaption>그림 4. 멈춘 시간이 조금만 길어져도 기울기는 훨씬 크게 자랍니다.</figcaption>
+</figure>
+<p>제어가 보통 10 ms마다 돌아도 딱 한 번 0.5초 멈추면 넘어집니다. 평균이 아니라 <strong>가장 늦은 한 번</strong>이 중요한 까닭입니다.</p>
+<p>ROS 2를 쓴다고 저절로 실시간이 되지 않습니다. 함께 필요한 것이 있습니다.</p>
+<ul>
+<li>실시간 운영체제(예: 리눅스의 PREEMPT_RT)</li>
+<li>제어를 되풀이하는 동안 메모리를 새로 잡지 않고, 끝을 알 수 없는 기다림을 피하는 코드</li>
+<li>C++로 만든 제어 노드. 파이썬은 때때로 멈추므로 빠른 제어에는 쓰지 않습니다.</li>
+</ul>
+<p>그래서 실제 로봇은 빠른 제어(모터)를 작은 제어 보드에 맡기고, ROS 2는 판단과 계획을 맡는 일이 많습니다. 작은 보드에서 ROS 2와 통하게 해 주는 것이 micro-ROS입니다.</p>
+
+<h3 id="a4">A4. (보충) 보안을 직접 켜 보기</h3>
+<p>공식 실습을 줄인 것입니다. ROS 2 Jazzy가 설치되어 있어야 합니다.</p>
+<p>1) 열쇠를 만듭니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+mkdir -p ~/sros2_demo
+cd ~/sros2_demo
+ros2 security create_keystore demo_keystore
+ros2 security create_enclave demo_keystore /talker_listener/talker
+ros2 security create_enclave demo_keystore /talker_listener/listener</code></pre></div>
+<p>2) 터미널 두 개에서 모두 보안을 켭니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+export ROS_SECURITY_KEYSTORE=~/sros2_demo/demo_keystore
+export ROS_SECURITY_ENABLE=true
+export ROS_SECURITY_STRATEGY=Enforce</code></pre></div>
+<p>3) 첫째 터미널:</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 run demo_nodes_cpp talker --ros-args --enclave /talker_listener/talker</code></pre></div>
+<p>4) 둘째 터미널:</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 run demo_nodes_py listener --ros-args --enclave /talker_listener/listener</code></pre></div>
+<p>5) 셋째 터미널에서는 보안을 켜지 않고 listener를 실행합니다. 켜지기는 하지만 아무것도 들리지 않습니다.</p>
+<p>열쇠가 든 <code>demo_keystore</code> 폴더는 비밀번호와 같습니다. GitHub에 올리지 않습니다.</p>
+
+<h3 id="a5">A5. (보충) ros1_bridge는 어디에서 되나</h3>
+<p>영상은 <code>ros1_bridge</code>로 ROS 1과 ROS 2를 함께 돌리며 천천히 옮기라고 했습니다. 지금은 조건이 있습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th scope="col">Ubuntu</th><th scope="col">ROS 1</th><th scope="col">ros1_bridge</th></tr></thead>
+<tbody>
+<tr><th scope="row">20.04</th><td>Noetic</td><td>된다</td></tr>
+<tr><th scope="row">22.04</th><td>공식 지원 없음</td><td>소스에서 직접 빌드해야 한다</td></tr>
+<tr><th scope="row"><strong>24.04 (Jazzy)</strong></th><td><strong>없음</strong></td><td><strong>지원하지 않는다</strong></td></tr>
+</tbody></table></div>
+<p>그래서 Jazzy로 옮길 때는 다리를 놓기보다 패키지를 바꾸는 쪽이 현실적입니다. 순서는 이렇습니다.</p>
+<ol>
+<li>쓰고 있는 패키지를 모두 적고, ROS 2 판이 있는지 찾습니다. move_base는 Nav2로 바뀌었습니다.</li>
+<li>ROS 2 판이 있는 것부터 바꿉니다. 내가 고칠 코드가 크게 줍니다.</li>
+<li>내가 만든 패키지는 메시지 정의 → 노드 → launch 파일 순서로 옮깁니다.</li>
+<li>기록해 둔 데이터로 옛것과 새것의 결과를 비교합니다.</li>
+</ol>
+<p>자세한 방법은 <a href="https://docs.ros.org/en/jazzy/How-To-Guides/Migrating-from-ROS1.html" target="_blank" rel="noopener">공식 이전 안내</a>에 있습니다.</p>
+
+<h3 id="a6">A6. (보충) 분산 구조의 대가</h3>
+<p>관리자를 없앤 대신 생긴 일도 있습니다.</p>
+<ul>
+<li><strong>찾는 데 시간이 걸립니다.</strong> 켜자마자 보낸 첫 메시지는 상대가 아직 나를 몰라 사라질 수 있습니다.</li>
+<li><strong>노드가 많아지면 서로 찾는 통신이 크게 늡니다.</strong> 노드가 \(n\)개일 때 서로 이어질 수 있는 짝의 수는 다음과 같습니다.
+<div class="eq">\[\begin{aligned}
+\text{짝의 수} &= \frac{n(n-1)}{2}\\[4pt]
+\text{10개:}\quad \frac{10\times9}{2} &= 45\ \text{쌍}\\[4pt]
+\text{100개:}\quad \frac{100\times99}{2} &= 4{,}950\ \text{쌍}
+\end{aligned}\]</div>
+</li>
+<li><strong>멀티캐스트에 기댑니다.</strong> 와이파이에서는 잘 되지 않는 곳이 있습니다. 이때 발견 서버(Discovery Server)를 두어 줄일 수 있습니다.</li>
+<li><strong>같은 네트워크의 남의 로봇도 보입니다.</strong> 도메인 번호로 나눕니다.</li>
+</ul>
+<p><code>ros2 node list</code>가 가끔 늦거나 옛 정보를 보여 주는 것은 뒤에서 목록을 모아 두는 프로그램(daemon) 때문입니다. 아래로 새로 시작합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 daemon stop
+ros2 daemon start</code></pre></div>
+<p>DDS가 아닌 Zenoh도 고를 수 있게 되었습니다. ROS 2 Kilted(2025)부터 최고 지원 등급입니다.</p>
+
+<h3 id="a7">A7. (보충) "여러 운영체제 지원"의 실제</h3>
+<p>영상은 Windows, macOS, 실시간 운영체제까지 쫙 지원한다고 했습니다. 지원에는 등급이 있습니다. Jazzy의 경우는 이렇습니다.</p>
+<div class="tbl"><table>
+<thead><tr><th scope="col">운영체제</th><th scope="col">등급</th><th scope="col">뜻</th></tr></thead>
+<tbody>
+<tr><th scope="row">Ubuntu 24.04</th><td>1등급</td><td>가장 많이 시험하고 <code>apt</code>로 설치한다</td></tr>
+<tr><th scope="row">Windows 10</th><td>1등급</td><td>압축 파일로 설치한다. 쓸 수 있는 패키지가 적다</td></tr>
+<tr><th scope="row">macOS</th><td>3등급</td><td>공식 설치 파일이 없다. 직접 빌드해야 한다</td></tr>
+</tbody></table></div>
+<p>배우는 사람에게는 Ubuntu가 가장 편합니다. Windows나 Mac이라면 <a href="virtual-machine.html">가상머신</a>을 권합니다.</p>
+</section>
+
+<section>
+<h2>함께 생각해 볼 질문</h2>
+<ol>
+<li>ROS 1의 roscore가 죽었는데 로봇이 계속 달립니다. 좋은 일일까요, 위험한 일일까요?</li>
+<li>비상 정지 신호의 대기열은 1개와 100개 가운데 무엇이 좋을까요? 신호가 사라지면 어떻게 해야 할까요?</li>
+<li>길이가 2 m인 막대는 0.5 m 막대보다 세우기 쉬울까요? <a href="#a3">A3</a>의 식으로 생각해 봅시다.</li>
+<li>교실에 노드 10개짜리 로봇이 30대 있습니다. 도메인 번호를 나누지 않으면 노드의 짝은 몇 쌍이 될까요? 나누면 몇 쌍일까요?</li>
+</ol>
+</section>
+
+<section>
+<h2>영상에 덧붙이는 설명</h2>
+<ul>
+<li>영상은 ROS 1의 지원이 2025년에 "끝난다"고 했습니다. 2025년 5월 31일에 이미 끝났습니다. 학부 연구에 ROS 1도 괜찮다는 말은 지금은 맞지 않습니다.</li>
+<li>roscore가 죽으면 "전체 통신이 먹통"이 된다고 했습니다. 이미 이어진 통신은 계속되고, 새 연결과 파라미터가 되지 않습니다(<a href="#s2">2절</a>).</li>
+<li>신뢰성 정책이 있으면 "절대 유실되지 않는다"고 했습니다. 기본 대기열은 10개라 오래 끊기면 잃습니다(<a href="#a2">보충&nbsp;A2</a>).</li>
+<li>보안을 "기본으로 깔았다"고 했습니다. 기능은 들어 있지만 직접 켜야 합니다(<a href="#a4">보충&nbsp;A4</a>).</li>
+<li>메시지를 IDL로 정의한다고 했습니다. 실제로 쓰는 것은 여전히 <code>.msg</code>와 <code>.srv</code> 파일입니다.</li>
+<li>launch 파일은 파이썬만이 아니라 XML과 YAML로도 쓸 수 있습니다.</li>
+<li><code>ros1_bridge</code>는 Ubuntu 24.04에서 지원하지 않습니다(<a href="#a5">보충&nbsp;A5</a>).</li>
+<li>앱과 "보충"은 영상에 없는 내용입니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://docs.ros.org/en/jazzy/How-To-Guides/Migrating-from-ROS1.html" target="_blank" rel="noopener">ROS 1에서 옮기기</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Different-Middleware-Vendors.html" target="_blank" rel="noopener">통신 프로그램(미들웨어)</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Concepts/Basic/About-Discovery.html" target="_blank" rel="noopener">서로 찾기(discovery)</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener">QoS 설정</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Tutorials/Advanced/Security/Introducing-ros2-security.html" target="_blank" rel="noopener">보안 켜기</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Tutorials/Demos/Real-Time-Programming.html" target="_blank" rel="noopener">실시간 프로그래밍</a></li>
+<li><a href="https://github.com/ros2/ros1_bridge" target="_blank" rel="noopener">ros1_bridge</a></li>
+<li><a href="https://discourse.openrobotics.org/t/ros-noetic-end-of-life-may-31-2025/43160" target="_blank" rel="noopener">ROS Noetic 지원 종료 공지</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Releases/Release-Jazzy-Jalisco.html" target="_blank" rel="noopener">지원 운영체제와 등급(Jazzy)</a></li>
+</ul>
+</section>
+
+</main>
+
+<footer>
+<p>Engineering Academy © Prof. See Jo Kim</p>
+</footer>
+
+<script>
+/* 코드 상자의 "복사" 버튼 */
+document.querySelectorAll(".copy").forEach(function (b) {
+  b.addEventListener("click", async function () {
+    var code = b.closest(".code").querySelector("code"), ok = true;
+    try { await navigator.clipboard.writeText(code.textContent); }
+    catch (e) {
+      var s = getSelection(), r = document.createRange();
+      r.selectNodeContents(code); s.removeAllRanges(); s.addRange(r);
+      ok = document.execCommand("copy");
+      if (ok) s.removeAllRanges();
+    }
+    b.textContent = ok ? "복사됨" : "Ctrl+C";
+    setTimeout(function () { b.textContent = "복사"; }, 1800);
+  });
+});
+</script>
+<script src="/visitor.js" defer></script>
+</body>
+</html>
