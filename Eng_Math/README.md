@@ -48,6 +48,17 @@ Prof. See Jo Kim (김시조)의 공학수학 강의입니다.
 - 강의 영상: https://www.youtube.com/watch?v=rI48hcEB1yw
 - 유튜브 채널: [Engineering Academy by Prof. See Jo Kim](https://www.youtube.com/@SeeJo-Kim)
 
+## 근의 공식에서 허근은 어디에 있을까
+
+포물선에서 복소평면으로, 그리고 3차원 곡면으로
+
+판별식이 음수일 때 그래프에서 사라진 것처럼 보이는 두 근이 어디에 있는지 찾아가는 강의입니다. 근의 공식 만들기부터 복소평면, 실수부와 허수부의 3차원 곡면, 계수에 따른 근의 움직임, 공학에서 만나는 복소근까지 다룹니다. 고등학교에서 이차방정식을 배운 사람이면 누구나 볼 수 있습니다. 포물선과 곡면, 뉴턴법을 직접 바꿔 보는 실험 앱과 수학 보충이 들어 있습니다. 영상은 Python Manim 애니메이션이고, 내레이션은 AI 음성으로 만들었습니다.
+
+- 강의 페이지: https://seejokim.org/Eng_Math/complex-roots.html
+- 실험 앱: https://seejokim.org/Eng_Math/complex-roots.html#app
+- 강의 영상: https://www.youtube.com/watch?v=_ppRglyr_W4
+- 유튜브 채널: [Engineering Academy by Prof. See Jo Kim](https://www.youtube.com/@SeeJo-Kim)
+
 ## 기계진동과 전기회로, 하나의 방정식
 
 자동차 서스펜션과 RLC 회로는 왜 똑같이 움직일까
