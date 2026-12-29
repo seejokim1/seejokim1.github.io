@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROS 2 설치, 5분 안에 끝내기 | Engineering Academy</title>
+<meta name="description" content="Ubuntu 24.04에 ROS 2 Jazzy를 복사와 붙여넣기로 설치하는 강의. 언어, 저장소, 설치, 환경, 동작 확인까지 따라 하고, 설치 순서와 메시지 배달(QoS), 오류 찾기를 연습 앱으로 익힙니다.">
+<style>
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+background:#f4f6f9;
+color:#333;
+}
+
+header{
+background:#1865F2;
+color:white;
+text-align:center;
+padding:40px;
+word-break:keep-all;
+}
+
+header h1{
+margin:0;
+font-size:40px;
+}
+
+header p{
+margin:10px;
+}
+
+nav{
+background:white;
+text-align:center;
+padding:15px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+nav a{
+display:inline-block;
+margin:0 20px;
+text-decoration:none;
+font-weight:bold;
+color:#333;
+}
+
+nav a:hover{
+color:#1865F2;
+}
+
+/* 본문: 사이트의 카드 모양 */
+main{
+box-sizing:border-box;
+width:90%;
+max-width:800px;
+margin:40px auto 0;
+padding:40px 40px 30px;
+background:white;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+line-height:1.8;
+word-break:keep-all;
+overflow-wrap:break-word;
+}
+
+main h2{
+margin:36px 0 10px;
+font-size:24px;
+line-height:1.4;
+color:#1865F2;
+}
+
+main a{
+color:#1865F2;
+}
+
+main li{
+margin:6px 0;
+}
+
+/* 영상: 화면 폭에 맞춰 16:9 */
+.video iframe{
+display:block;
+width:100%;
+aspect-ratio:16/9;
+border:0;
+border-radius:6px;
+}
+
+/* 영상 목차 */
+.toc{
+list-style:none;
+margin:0;
+padding:0;
+}
+
+.toc a{
+display:flex;
+gap:14px;
+padding:4px 0;
+text-decoration:none;
+}
+
+.toc a:hover{
+text-decoration:underline;
+}
+
+.toc .t{
+flex:0 0 2.6em;
+text-align:right;
+font-weight:bold;
+font-variant-numeric:tabular-nums;
+}
+
+/* 좁은 화면에서는 긴 표만 옆으로 밀어 본다 */
+.tbl{
+overflow-x:auto;
+overflow-y:hidden;
+padding:4px 0;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+line-height:1.5;
+}
+
+th, td{
+padding:10px 12px;
+border-bottom:1px solid #d9dee6;
+text-align:left;
+}
+
+th{
+border-bottom:2px solid #1865F2;
+}
+
+.num{
+white-space:nowrap;
+}
+
+thead td{
+border-bottom:2px solid #1865F2;
+}
+
+tbody th{
+font-weight:normal;
+border-bottom:1px solid #d9dee6;
+}
+
+main h4{
+margin:24px 0 6px;
+font-size:17px;
+line-height:1.4;
+}
+
+/* 코드: 긴 줄은 상자 안에서 옆으로 밀어 본다 */
+code{
+font-family:Consolas, Menlo, monospace;
+font-size:0.92em;
+background:#eef2f8;
+padding:1px 5px;
+border-radius:4px;
+overflow-wrap:anywhere;
+}
+
+pre{
+margin:16px 0;
+padding:14px 16px;
+background:#eef2f8;
+border-radius:6px;
+overflow-x:auto;
+line-height:1.55;
+font-size:15px;
+}
+
+pre code{
+padding:0;
+background:none;
+overflow-wrap:normal;
+}
+
+/* 그림 */
+figure{
+margin:16px 0;
+text-align:center;
+}
+
+figcaption{
+margin-top:8px;
+font-size:15px;
+line-height:1.5;
+}
+
+.fig{
+display:block;
+width:100%;
+max-width:640px;
+height:auto;
+margin:0 auto;
+}
+
+.sq{ max-width:480px; }
+.fig text{ font-size:22px; text-anchor:middle; fill:#333; }
+.fig .left{ text-anchor:start; }
+.fig .big{ font-weight:bold; }
+.fig .val{ font-weight:bold; fill:#1865F2; }
+
+/* 핵심 한 문장 */
+.key{
+margin:20px 0;
+padding:14px 16px;
+background:#eef2f8;
+border-radius:6px;
+text-align:center;
+font-size:20px;
+font-weight:bold;
+}
+
+footer{
+margin-top:60px;
+background:#222;
+color:white;
+text-align:center;
+padding:30px;
+}
+
+/* 맨 앞의 알림 */
+.alert{
+margin:0 0 28px;
+padding:16px 20px;
+background:#fff4e5;
+border:2px solid #c2410c;
+border-radius:8px;
+}
+
+main .alert h2{ margin:0 0 6px; color:#b03a09; }
+.alert p, .alert ul{ margin:8px 0; }
+
+/* 코드 상자와 복사 버튼 */
+.code{ margin:16px 0; border-radius:6px; background:#eef2f8; overflow:hidden; }
+.code .bar{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 8px 6px 16px; background:#dbe4f3; font-size:14px; line-height:1.4; }
+.code pre{ margin:0; border-radius:0; }
+.copy{ min-width:84px; padding:6px 12px; border:1px solid #1865F2; border-radius:6px; background:white; color:#1865F2; font:inherit; font-weight:bold; cursor:pointer; }
+.copy:hover{ background:#1865F2; color:white; }
+a:focus-visible, .copy:focus-visible, pre:focus-visible{ outline:3px solid #f59e0b; outline-offset:-2px; }
+
+@media (max-width:600px){
+header{ padding:30px 15px; }
+header h1{ font-size:28px; }
+nav a{ margin:4px 10px; }
+main{ width:94%; padding:12px 12px 20px; }
+table{ font-size:90%; }
+th, td{ padding:8px 4px; }
+main ol, main ul:not(.toc){ padding-left:24px; }
+pre{ padding:12px; font-size:13px; }
+}
+
+/* 인쇄: A4, 메뉴와 바닥글과 영상은 빼고 흰 바탕에 찍는다 */
+@page{ size:A4; margin:20mm; }
+@media print{
+body{ background:white; font-size:11pt; }
+nav, footer, .video iframe{ display:none; }
+header{ background:none; color:black; padding:0; }
+header h1{ font-size:20pt; }
+main{ width:auto; max-width:none; margin:0; padding:0; border-radius:0; box-shadow:none; line-height:1.6; }
+main h2{ color:black; font-size:14pt; break-after:avoid; }
+.tbl, li, figure, pre{ break-inside:avoid; }
+pre{ white-space:pre-wrap; font-size:9.5pt; }
+.code .bar{ display:none; }
+.alert, .code{ break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>ROS 2 설치, 5분 안에 끝내기</h1>
+<p>Ubuntu 24.04에 ROS 2 Jazzy를 복사와 붙여넣기로 설치하기</p>
+<p>Prof. See Jo Kim (김시조)</p>
+</header>
+
+<nav>
+<a href="https://seejokim.org/">Home</a>
+<a href="https://seejokim.org/robotics/">Robotics</a>
+<a href="https://github.com/seejokim1">GitHub</a>
+<a href="https://scholar.google.com/citations?user=F7zQCZsAAAAJ">Research</a>
+<a href="https://www.youtube.com/@SeeJo-Kim">YouTube</a>
+</nav>
+
+<main>
+
+<div class="alert" role="note">
+<h2>시작하기 전에 Ubuntu 버전부터 확인하세요</h2>
+<p>이 강의의 설치 방법은 Ubuntu <strong>24.04</strong>에서만 됩니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>lsb_release -a</code></pre></div>
+<p><code>Release: 24.04</code>가 나오면 됩니다. 아직 Ubuntu가 없다면 먼저 볼 강의(<a href="virtual-machine.html">가상머신</a>)부터 시작하세요.</p>
+</div>
+
+<div class="video">
+<iframe src="https://www.youtube.com/embed/sUPQSmCIdms" title="강의 영상: ROS 2 설치, 5분 안에 끝내기" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<p>영상 주소: <a href="https://www.youtube.com/watch?v=sUPQSmCIdms" target="_blank" rel="noopener">https://www.youtube.com/watch?v=sUPQSmCIdms</a> (공개일 2026-11-08, 2분 42초)</p>
+</div>
+
+<p class="key">순서는 언어 → 저장소 → 설치 → 환경 → 확인입니다</p>
+
+<p>ROS 2를 처음 설치하는 로봇공학·기계공학 학부생과 대학원 신입생을 위한 강의입니다. 명령은 2026년 12월 29일에 공식 문서와 맞추었습니다.</p>
+<p>먼저 볼 강의: <a href="virtual-machine.html">가상머신, 로봇연구에 왜 필요한가</a><br>다음 강의(영상): <a href="https://www.youtube.com/watch?v=ro65aKoyWgE" target="_blank" rel="noopener">가제보(Gazebo) 5분 만에 설치하기</a><br>전체 목록: <a href="./">로봇 강의 모음</a><br>바로 가기: <a href="#app">연습 앱</a>, <a href="#more">보충</a></p>
+
+<section>
+<h2>영상 목차</h2>
+<p>시간을 누르면 유튜브가 새 탭에서 그 장면부터 열립니다.</p>
+<ul class="toc">
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=0s" target="_blank" rel="noopener"><span class="t">0:00</span><span>ROS 2를 가장 쉽고 확실하게</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=9s" target="_blank" rel="noopener"><span class="t">0:09</span><span>ROS 2 Jazzy Jalisco와 Ubuntu 24.04</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=16s" target="_blank" rel="noopener"><span class="t">0:16</span><span>설치 방법 비교: 왜 deb 패키지인가</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=27s" target="_blank" rel="noopener"><span class="t">0:27</span><span>핵심 규칙: 공식 문서 복사 → 붙여넣기</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=34s" target="_blank" rel="noopener"><span class="t">0:34</span><span>공식 문서 주소</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=54s" target="_blank" rel="noopener"><span class="t">0:54</span><span>설치 4단계 한눈에 보기</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=56s" target="_blank" rel="noopener"><span class="t">0:56</span><span>① 시스템 로케일 설정 (UTF-8)</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=71s" target="_blank" rel="noopener"><span class="t">1:11</span><span>② 저장소 설정</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=91s" target="_blank" rel="noopener"><span class="t">1:31</span><span>③ ros-jazzy-desktop 설치</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=111s" target="_blank" rel="noopener"><span class="t">1:51</span><span>④ 환경 설정 (setup.bash)</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=120s" target="_blank" rel="noopener"><span class="t">2:00</span><span>동작 확인: talker / listener</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=139s" target="_blank" rel="noopener"><span class="t">2:19</span><span>깔끔하게 제거하는 방법</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=148s" target="_blank" rel="noopener"><span class="t">2:28</span><span>정리: 5분 완성</span></a></li>
+<li><a href="https://www.youtube.com/watch?v=sUPQSmCIdms&amp;t=154s" target="_blank" rel="noopener"><span class="t">2:34</span><span>피지컬 AI 연구의 출발점</span></a></li>
+</ul>
+</section>
+
+<section>
+<h2>1&ensp;무엇을 설치하나</h2>
+<p>ROS 2 Jazzy Jalisco는 ROS 2의 열 번째 공식 릴리스입니다. Ubuntu 24.04를 공식 지원하고, 지원은 2029년 5월까지입니다.</p>
+<p>설치 방법은 여럿입니다. 처음 배우는 사람에게는 deb 패키지가 가장 안전합니다.</p>
+<div class="tbl"><table>
+<thead><tr><th scope="col">방법</th><th scope="col">하는 일</th><th scope="col">알맞은 사람</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>deb 패키지 (이 강의)</strong></th><td><code>apt</code>로 설치하고 업데이트한다</td><td>처음 배우는 사람, 대부분의 사용자</td></tr>
+<tr><th scope="row">바이너리 압축 파일</th><td>미리 만든 파일을 내려받아 푼다</td><td>관리자 권한 없이 쓰려는 사람</td></tr>
+<tr><th scope="row">소스 빌드</th><td>소스 코드를 직접 컴파일한다</td><td>ROS 2 자체를 고치는 개발자</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>2&ensp;한 가지 규칙: 공식 문서를 보고 복사해서 붙여 넣는다</h2>
+<p>공식 문서: <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener">https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html</a></p>
+<ul>
+<li>터미널 열기: Ctrl + Alt + T</li>
+<li>터미널에 붙여넣기: <strong>Ctrl + Shift + V</strong> (그냥 Ctrl + V는 되지 않습니다)</li>
+<li>비밀번호를 칠 때 화면에 아무것도 나오지 않는 것이 정상입니다. 끝까지 치고 Enter를 누릅니다.</li>
+<li><code>[Y/n]</code>이 나오면 Enter를 누릅니다.</li>
+<li>한 덩어리가 끝나고 <code>$</code>가 다시 나온 다음에 다음 덩어리를 넣습니다. <code>E:</code>로 시작하는 줄이 나오면 멈추고 <a href="#app">연습 앱</a>의 "오류 찾기"를 봅니다.</li>
+<li>②의 명령은 <strong>모두 같은 터미널</strong>에서 실행합니다. 중간에 새 터미널을 열면 앞에서 정한 값이 사라집니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>3&ensp;① 언어 설정 (UTF-8)</h2>
+<p>먼저 확인합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>locale</code></pre></div>
+<p><code>LANG</code> 줄에 <code>UTF-8</code>이 보이면 이 단계는 끝입니다. <code>ko_KR.UTF-8</code>도 괜찮습니다. UTF-8이 없을 때만 아래를 실행합니다. 이때 시스템 언어가 영어로 바뀝니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt update &amp;&amp; sudo apt install -y locales
+sudo locale-gen en_US en_US.UTF-8
+sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
+export LANG=en_US.UTF-8</code></pre></div>
+</section>
+
+<section id="s4">
+<h2>4&ensp;② 저장소 설정</h2>
+<p>Ubuntu는 처음에는 ROS 2가 어디에 있는지 모릅니다. 이 단계는 "ROS 2를 받을 곳"을 알려 주는 일입니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt install -y software-properties-common
+sudo add-apt-repository universe</code></pre></div>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt update &amp;&amp; sudo apt install -y curl
+export ROS_APT_SOURCE_VERSION=$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest | awk -F/ '{print $NF}')
+echo $ROS_APT_SOURCE_VERSION</code></pre></div>
+<p><strong>여기서 숫자(버전 번호)가 나오는지 꼭 봅니다.</strong> 빈 줄이나 <code>latest</code>가 나오면 인터넷 연결을 확인하고 위의 <code>export</code> 줄을 다시 실행합니다. 숫자가 나오면 이어서 아래를 실행합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release &amp;&amp; echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb</code></pre></div>
+<p><code>echo $ROS_APT_SOURCE_VERSION</code> 줄은 공식 문서에 없는, 이 강의가 더한 확인입니다.</p>
+</section>
+
+<section>
+<h2>5&ensp;③ ROS 2 설치</h2>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt update
+sudo apt upgrade -y
+sudo apt install -y ros-jazzy-desktop</code></pre></div>
+<ul>
+<li><code>update</code>: 어떤 패키지가 있는지 <strong>목록</strong>을 새로 받습니다. 설치하지는 않습니다.</li>
+<li><code>upgrade</code>: 이미 설치된 것을 최신으로 올립니다. 공식 문서가 새 패키지를 설치하기 전에 권하는 일입니다.</li>
+<li><code>install</code>: ROS 2를 설치합니다. 가장 오래 걸립니다.</li>
+</ul>
+<p><code>ros-jazzy-desktop</code>에는 ROS 2, 시각화 도구 RViz, 데모와 튜토리얼이 들어 있습니다. 화면이 없는 로봇용 컴퓨터에는 화면 도구를 뺀 <code>ros-jazzy-ros-base</code>를 씁니다.</p>
+</section>
+
+<section id="s6">
+<h2>6&ensp;④ 환경 불러오기</h2>
+<p>설치했어도 터미널은 아직 <code>ros2</code> 명령을 모릅니다. <code>source</code>로 알려 줍니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash</code></pre></div>
+<p>아무 말이 없으면 성공입니다. <strong>이 명령은 그 터미널에서만 통합니다.</strong> 새 터미널을 열 때마다 저절로 불러오게 하려면 한 번만 등록합니다(영상에 없는 내용).</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>echo "source /opt/ros/jazzy/setup.bash" &gt;&gt; ~/.bashrc</code></pre></div>
+<p>확인합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>printenv | grep -i ROS</code></pre></div>
+<p><code>ROS_VERSION=2</code>와 <code>ROS_DISTRO=jazzy</code>가 보이면 됩니다.</p>
+</section>
+
+<section>
+<h2>7&ensp;동작 확인: talker와 listener</h2>
+<p>터미널을 두 개 엽니다.</p>
+<p>첫째 터미널:</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+ros2 run demo_nodes_cpp talker</code></pre></div>
+<p>둘째 터미널:</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+ros2 run demo_nodes_py listener</code></pre></div>
+<p>첫째에는 <code>Publishing: 'Hello World: 1'</code>, 둘째에는 <code>I heard: [Hello World: 1]</code> 같은 줄이 1초에 하나씩 나옵니다. 숫자는 켠 때에 따라 다릅니다. 멈출 때는 Ctrl + C를 누릅니다.</p>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 112" role="img" aria-label="talker(C++)가 토픽 /chatter로 메시지를 보내고 listener(파이썬)가 받는 그림.">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="6" y="20" width="120" height="76" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="big" x="66.0" y="52.0">talker</text><text x="66.0" y="80.0">C++</text>
+<rect x="176" y="20" width="128" height="76" rx="6" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><text class="big" x="240.0" y="52.0">/chatter</text><text x="240.0" y="80.0">토픽</text>
+<rect x="354" y="20" width="120" height="76" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="big" x="414.0" y="52.0">listener</text><text x="414.0" y="80.0">파이썬</text>
+<line x1="128" y1="58" x2="173" y2="58" stroke="#555" stroke-width="3" marker-end="url(#a1)"/>
+<line x1="306" y1="58" x2="351" y2="58" stroke="#555" stroke-width="3" marker-end="url(#a1)"/>
+</svg>
+<figcaption>그림 1. talker가 토픽 <code>/chatter</code>로 보낸 메시지를 listener가 받습니다.</figcaption>
+</figure>
+<p>이 확인이 뜻하는 것: talker는 <strong>C++</strong>, listener는 <strong>파이썬</strong> 프로그램입니다. 서로 다른 언어로 만든 두 프로그램이 메시지를 주고받았으니 두 언어의 ROS 2가 모두 제대로 설치된 것입니다.</p>
+</section>
+
+<section>
+<h2>8&ensp;깔끔하게 제거하기</h2>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt remove '~nros-jazzy-*' &amp;&amp; sudo apt autoremove</code></pre></div>
+<p>저장소까지 지우려면 아래를 실행합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt remove ros2-apt-source
+sudo apt update
+sudo apt autoremove
+sudo apt upgrade</code></pre></div>
+<p><code>~/.bashrc</code>에 넣은 <code>source</code> 줄도 지웁니다. 남겨 두면 터미널을 열 때마다 "No such file or directory"가 나옵니다.</p>
+</section>
+
+<section id="app">
+<h2>직접 해 보기: ROS 2 설치 연습실</h2>
+<p><strong>보충:</strong> 이 앱은 영상에 없는 내용입니다. 순서와 원리를 익히는 연습용이며, 진짜 설치를 하는 프로그램은 아닙니다. 앱의 단추 번호(①~⑥)는 본문의 번호(①~④)와 다릅니다.</p>
+
+<h3>이렇게 해 보세요</h3>
+<ol>
+<li>"설치 순서"에서 ⑤부터 눌러 봅니다. 나온 오류를 읽고 빠진 단계를 찾아 채웁니다.</li>
+<li>끝까지 성공한 뒤 "새 터미널 열기"를 누르고 talker를 다시 실행합니다. 왜 안 될까요(<a href="#r3">보충&nbsp;R3</a>)?</li>
+<li>Ubuntu 버전을 26.04로 바꾸고 똑같이 해 봅니다. 어디에서 막히나요?</li>
+<li>"터미널 두 개"에서 양쪽 모두 source를 누릅니다. talker를 켜고 5초를 보낸 뒤 listener를 켭니다. 1초씩 더 보내면 몇 번부터 들리나요? 둘 다 멈추고 도메인을 서로 다르게도 해 봅니다.</li>
+<li>"메시지 배달"에서 받는 쪽만 "최선만"으로 바꿉니다. 잃어버린 메시지와 지연은 어떻게 달라지나요(<a href="#r5">보충&nbsp;R5</a>)?</li>
+<li>받는 쪽을 "꼭 전달"로 되돌리고, 보내는 쪽만 "최선만"으로 바꿉니다. 왜 연결되지 않나요?</li>
+</ol>
+<div id="ros2-lab"></div>
+<script src="ros2-lab.js"></script>
+</section>
+
+<section>
+<h2>9&ensp;핵심</h2>
+<ul>
+<li>순서는 언어 → 저장소 → 설치 → 환경 → 확인입니다.</li>
+<li><code>ros2: command not found</code>는 대부분 설치 실패가 아니라 <code>source</code>를 하지 않은 것입니다.</li>
+<li>막히면 오류의 첫 <code>E:</code> 줄을 읽습니다. 답이 거기에 있습니다.</li>
+</ul>
+</section>
+
+<section id="more">
+<h2>보충: 영상에 없는 중요한 내용</h2>
+<p>영상에는 없지만 알아 두면 좋은 내용을 모았습니다. 필요한 항목부터 읽어도 됩니다.</p>
+<ul>
+<li><a href="#r1">R1. apt와 저장소: 앱 가게로 생각하기</a></li>
+<li><a href="#r2">R2. ros2-apt-source가 하는 일: 주소와 열쇠</a></li>
+<li><a href="#r3">R3. source는 왜 터미널마다 해야 하나</a></li>
+<li><a href="#r4">R4. 설치 다음에 무엇을 할까</a></li>
+<li><a href="#r5">R5. 메시지는 정말 다 도착할까: QoS</a></li>
+<li><a href="#r6">R6. listener가 조용할 때</a></li>
+<li><a href="#r7">R7. 여럿이 한꺼번에 설치할 때 (수업 준비)</a></li>
+<li><a href="#r8">R8. conda와 파이썬</a></li>
+</ul>
+
+<h3 id="r1">R1. (보충) apt와 저장소: 앱 가게로 생각하기</h3>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 296" role="img" aria-label="주소를 적어 두고, 상품 목록을 받고, 물건을 사는 세 단계 그림.">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="50" y="8" width="380" height="72" rx="6" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><text class="big" x="240.0" y="38.0">주소를 적어 둔다</text><text x="240.0" y="66.0">ros2-apt-source</text>
+<line x1="240" y1="82" x2="240" y2="108" stroke="#555" stroke-width="3" marker-end="url(#a2)"/>
+<rect x="50" y="112" width="380" height="72" rx="6" fill="#eef2f8" stroke="#94a3b8" stroke-width="1.5"/><text class="big" x="240.0" y="142.0">상품 목록을 받는다</text><text x="240.0" y="170.0">apt update</text>
+<line x1="240" y1="186" x2="240" y2="212" stroke="#555" stroke-width="3" marker-end="url(#a2)"/>
+<rect x="50" y="216" width="380" height="72" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="big" x="240.0" y="246.0">물건을 산다</text><text x="240.0" y="274.0">apt install</text>
+</svg>
+<figcaption>그림 2. 주소를 적고, 목록을 받고, 그다음에 삽니다. 가운데 단계를 건너뛰면 패키지를 찾지 못합니다.</figcaption>
+</figure>
+<div class="tbl"><table>
+<thead><tr><th scope="col">명령</th><th scope="col">비유</th><th scope="col">하는 일</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>add-apt-repository</code>, <code>ros2-apt-source</code></th><td>가게의 주소를 적어 둔다</td><td>어디에서 받을지 등록</td></tr>
+<tr><th scope="row"><code>apt update</code></th><td>가게의 상품 목록을 받는다</td><td>어떤 패키지가 있는지 확인</td></tr>
+<tr><th scope="row"><code>apt upgrade</code></th><td>산 물건을 새것으로 바꾼다</td><td>설치된 패키지를 최신으로</td></tr>
+<tr><th scope="row"><code>apt install</code></th><td>물건을 산다</td><td>새 패키지 설치</td></tr>
+</tbody></table></div>
+<p>그래서 저장소를 등록하고 <code>apt update</code>를 건너뛰면 "Unable to locate package"가 나옵니다. 주소는 알지만 목록을 모르기 때문입니다.</p>
+
+<h3 id="r2">R2. (보충) ros2-apt-source가 하는 일: 주소와 열쇠</h3>
+<p>받은 패키지가 정말 ROS 팀이 만든 것인지 확인하려면 서명을 검사하는 열쇠(GPG 키)가 필요합니다. <code>ros2-apt-source</code>는 저장소 주소와 열쇠를 함께 설치하고, 나중에 바뀌면 <code>apt</code>가 저절로 새것으로 바꿔 줍니다.</p>
+<ul>
+<li>예전에는 열쇠를 손으로 내려받아 등록했습니다. 그 열쇠의 유효 기간이 2025년 6월 1일에 끝나면서 이 패키지가 나왔습니다.</li>
+<li>인터넷의 오래된 글은 <code>ros2.list</code> 파일을 직접 만드는 옛 방법을 씁니다. 두 방법을 섞으면 "Conflicting values set for option Signed-By" 오류가 납니다. 새 방법의 파일은 <code>/etc/apt/sources.list.d/ros2.sources</code>입니다.</li>
+<li><code>sudo</code>로 실행하는 명령은 컴퓨터의 모든 것을 바꿀 수 있습니다. 뜻을 모르는 블로그의 명령 대신 공식 문서의 명령을 씁니다.</li>
+</ul>
+
+<h3 id="r3">R3. (보충) source는 왜 터미널마다 해야 하나</h3>
+<p><code>source</code>는 파일에 적힌 명령을 <strong>지금 이 터미널에서</strong> 실행합니다. <code>setup.bash</code>는 "ROS 2 명령과 패키지는 /opt/ros/jazzy에 있다"는 정보를 환경 변수로 적어 둡니다. 환경 변수는 터미널마다 따로 있고, 창을 닫으면 사라집니다. <code>~/.bashrc</code>는 새 터미널이 열릴 때마다 읽는 파일이라 여기에 적어 두면 편합니다.</p>
+<figure>
+<svg class="fig sq" viewBox="0 0 480 210" role="img" aria-label="source를 한 터미널에서는 ros2 명령을 쓸 수 있고, 새로 연 터미널에서는 command not found가 나오는 그림.">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect x="6" y="6" width="228" height="196" rx="8" fill="white" stroke="#94a3b8" stroke-width="1.5"/><text class="big" x="120" y="36">터미널 1</text><rect x="18" y="52" width="204" height="46" rx="6" fill="#cfe0fd" stroke="#1865F2" stroke-width="1.5"/><text class="" x="120.0" y="82.0">source 했음</text><line x1="120" y1="100" x2="120" y2="130" stroke="#555" stroke-width="3" marker-end="url(#a3)"/><text class="big" x="120" y="158" style="fill:#1865F2">ros2 명령</text><text x="120" y="186">쓸 수 있다</text>
+<rect x="246" y="6" width="228" height="196" rx="8" fill="white" stroke="#94a3b8" stroke-width="1.5"/><text class="big" x="360" y="36">새로 연 터미널</text><rect x="258" y="52" width="204" height="46" rx="6" fill="#fdeee6" stroke="#c2410c" stroke-width="1.5"/><text class="" x="360.0" y="82.0">source 안 했음</text><line x1="360" y1="100" x2="360" y2="130" stroke="#555" stroke-width="3" marker-end="url(#a3)"/><text class="big" x="360" y="158" style="fill:#c2410c">command</text><text x="360" y="186">not found</text>
+</svg>
+<figcaption>그림 3. 환경은 터미널마다 따로입니다. <code>~/.bashrc</code>에 등록해 두면 새 터미널에서도 저절로 불러옵니다.</figcaption>
+</figure>
+<ul>
+<li>같은 줄을 여러 번 등록하지 않았는지 확인: <code>grep ros ~/.bashrc</code></li>
+<li>ROS 2 두 버전을 함께 설치했다면 <code>.bashrc</code>에는 하나만 둡니다.</li>
+<li>내가 만든 작업 공간은 그 위에 <strong>겹쳐서</strong> 불러옵니다. 순서는 항상 ROS 2 먼저, 내 작업 공간 나중입니다.
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/install/setup.bash</code></pre></div>
+</li>
+</ul>
+
+<h3 id="r4">R4. (보충) 설치 다음에 무엇을 할까</h3>
+<p>1) 거북이를 움직여 봅니다(<code>ros-jazzy-desktop</code>에 들어 있습니다). 터미널 두 개를 엽니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 run turtlesim turtlesim_node</code></pre></div>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 run turtlesim turtle_teleop_key</code></pre></div>
+<p>둘째 터미널을 누른 채 화살표 키로 움직입니다. 셋째 터미널에서 속을 들여다봅니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 node list
+ros2 topic list
+ros2 topic echo /turtle1/cmd_vel</code></pre></div>
+<p>2) 내 프로그램을 만들 준비를 합니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo apt update &amp;&amp; sudo apt install -y ros-dev-tools
+mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws
+colcon build
+source install/setup.bash</code></pre></div>
+<p>의존성 오류가 나면 <code>grep Suites /etc/apt/sources.list.d/ubuntu.sources</code>의 결과에 <code>noble-updates</code>와 <code>noble-backports</code>가 있는지 봅니다.</p>
+<p>3) 가제보를 설치합니다: <a href="https://www.youtube.com/watch?v=ro65aKoyWgE" target="_blank" rel="noopener">다음 강의(영상)</a></p>
+
+<h3 id="r5">R5. (보충) 메시지는 정말 다 도착할까: QoS</h3>
+<p>talker와 listener가 잘 통한다고 로봇에서도 늘 그런 것은 아닙니다. 무선이 나쁘면 메시지가 사라집니다. ROS 2는 토픽마다 "얼마나 확실하게 보낼지"를 고르게 합니다. 이것이 QoS(서비스 품질)입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th scope="col">설정</th><th scope="col">뜻</th><th scope="col">알맞은 데이터</th></tr></thead>
+<tbody>
+<tr><th scope="row">reliable</th><td>받을 때까지 다시 보낸다. 늦을 수 있다</td><td>명령, 목표, 상태</td></tr>
+<tr><th scope="row">best effort</th><td>한 번만 보낸다. 사라질 수 있지만 늦지 않다</td><td>카메라, 라이다처럼 새 값이 계속 오는 센서</td></tr>
+<tr><th scope="row">volatile</th><td>켜져 있는 동안의 메시지만 받는다</td><td>대부분의 토픽</td></tr>
+<tr><th scope="row">transient local</th><td>마지막 메시지를 보관했다가 늦게 온 쪽에도 준다</td><td>지도처럼 한 번만 보내는 데이터</td></tr>
+</tbody></table></div>
+<p>기본값은 reliable, volatile, 대기열 10개입니다. <strong>받는 쪽의 요구가 보내는 쪽의 약속보다 엄격하면 연결되지 않습니다.</strong></p>
+<div class="tbl"><table>
+<thead><tr><th scope="col">보내는 쪽</th><th scope="col">받는 쪽</th><th scope="col">연결</th></tr></thead>
+<tbody>
+<tr><th scope="row">best effort</th><td>best effort</td><td>된다</td></tr>
+<tr><th scope="row">best effort</th><td>reliable</td><td><strong>안 된다</strong></td></tr>
+<tr><th scope="row">reliable</th><td>best effort</td><td>된다</td></tr>
+<tr><th scope="row">reliable</th><td>reliable</td><td>된다</td></tr>
+</tbody></table></div>
+<p>실제로 자주 겪는 일: 라이다의 토픽은 보이는데 내 프로그램에는 값이 오지 않습니다. 센서는 best effort로 보내는데 내 프로그램이 기본값(reliable)으로 받으려 하기 때문일 때가 많습니다. 아래 명령으로 양쪽의 설정을 볼 수 있습니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 topic info /scan --verbose</code></pre></div>
+
+<h3 id="r6">R6. (보충) listener가 조용할 때</h3>
+<p>위에서부터 확인합니다.</p>
+<ol>
+<li>두 터미널에서 모두 <code>source</code>를 했나요?</li>
+<li><code>echo $ROS_DOMAIN_ID</code>의 값이 같은가요? 아무것도 안 나오면 0번입니다.</li>
+<li>네트워크가 멀티캐스트를 막나요? ROS 2는 멀티캐스트로 서로를 찾습니다. 터미널 두 개로 시험합니다.
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 multicast receive</code></pre></div>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>ros2 multicast send</code></pre></div>
+</li>
+<li>받는 쪽에 아무것도 나오지 않으면 방화벽이 막는 것일 수 있습니다. 공식 문서의 방법입니다.
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>sudo ufw allow in proto udp to 224.0.0.0/4
+sudo ufw allow in proto udp from 224.0.0.0/4</code></pre></div>
+</li>
+</ol>
+<p>학교 와이파이는 PC끼리의 통신을 막는 곳이 많습니다. PC 두 대로 실습할 때는 별도의 공유기를 쓰는 편이 확실합니다. 가상머신이라면 네트워크를 브리지로 바꿉니다(<a href="virtual-machine.html#v6">가상머신 강의의 보충&nbsp;V6</a>).</p>
+
+<h3 id="r7">R7. (보충) 여럿이 한꺼번에 설치할 때 (수업 준비)</h3>
+<ul>
+<li>유튜브 설명에 적힌 버전 확인 명령은 <code>api.github.com</code>을 씁니다. 이 주소는 로그인하지 않으면 <strong>인터넷 주소(IP) 하나에 1시간 60번</strong>까지만 답합니다. 한 공유기를 쓰는 강의실에서는 금방 찰 수 있고, 그러면 버전 번호가 비어 ②가 실패합니다. 공식 문서는 이 주소를 쓰지 않는 방법으로 바뀌었고, 이 페이지의 <a href="#s4">4절</a>도 새 방법입니다.</li>
+<li>30명이 동시에 내려받으면 느립니다. 미리 설치한 가상머신을 나누어 주거나 숙제로 설치해 오게 합니다.</li>
+<li>조마다 도메인 번호를 다르게 정합니다(1조는 1, 2조는 2).</li>
+</ul>
+
+<h3 id="r8">R8. (보충) conda와 파이썬</h3>
+<p>Anaconda나 Miniconda를 쓰는 PC에서는 <code>No module named 'rclpy'</code> 오류가 자주 납니다. ROS 2의 deb 패키지는 Ubuntu의 파이썬(<code>/usr/bin/python3</code>)에 맞추어 만들었는데 conda의 파이썬이 먼저 실행되기 때문입니다. 공식 문서도 둘을 섞으면 되지 않는다고 밝힙니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>which python3
+conda deactivate</code></pre></div>
+<p>딥러닝 환경과 함께 쓰려면 conda를 자동으로 켜지 않게 해 두고 터미널을 따로 씁니다.</p>
+<div class="code"><div class="bar"><span>Ubuntu 터미널</span><button type="button" class="copy">복사</button></div><pre tabindex="0"><code>conda config --set auto_activate_base false</code></pre></div>
+</section>
+
+<section>
+<h2>함께 생각해 볼 질문</h2>
+<ol>
+<li><code>sudo apt update</code>를 했는데 왜 프로그램은 하나도 새로워지지 않을까요?</li>
+<li>talker를 먼저 켜고 listener를 나중에 켜면 1번 메시지를 못 받습니다. 꼭 받아야 한다면 어떤 설정을 바꿔야 할까요?</li>
+<li>로봇의 비상 정지 신호는 reliable과 best effort 가운데 무엇이 좋을까요? 무선이 완전히 끊기면 어떻게 될까요?</li>
+<li>로봇에 올릴 작은 컴퓨터에 <code>desktop</code> 대신 <code>ros-base</code>를 설치하면 무엇이 좋고 무엇이 불편할까요?</li>
+</ol>
+</section>
+
+<section>
+<h2>영상에 덧붙이는 설명</h2>
+<ul>
+<li>유튜브 설명에 적힌 ②의 버전 확인 명령은 공식 문서의 예전 방법입니다. 지금도 될 수 있지만 강의실에서는 <a href="#s4">4절</a>의 새 방법이 안전합니다(<a href="#r7">보충&nbsp;R7</a>).</li>
+<li>제거 명령에는 작은따옴표를 붙입니다: <code>'~nros-jazzy-*'</code>. 붙이지 않아도 되는 경우가 많지만, 셸이 <code>~</code>와 <code>*</code>를 다르게 읽는 일을 막습니다. 공식 문서도 따옴표를 붙입니다.</li>
+<li>영상은 "최신" 저장소와 버전을 말하지만 이 강의는 Ubuntu 24.04와 Jazzy 기준입니다. 2026년 5월에 Ubuntu 26.04용 Lyrical이 나왔습니다.</li>
+<li>"5분"은 명령을 넣는 데 걸리는 시간입니다. 내려받는 시간은 인터넷 속도에 따라 더 길어집니다.</li>
+<li>앱과 "보충", <a href="#s6">6절</a>의 <code>.bashrc</code> 등록은 영상에 없는 내용입니다.</li>
+</ul>
+</section>
+
+<section>
+<h2>참고 자료</h2>
+<ul>
+<li><a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener">ROS 2 Jazzy 설치(Ubuntu)</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/How-To-Guides/Installation-Troubleshooting.html" target="_blank" rel="noopener">설치 문제 해결</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html" target="_blank" rel="noopener">환경 설정</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim/Introducing-Turtlesim.html" target="_blank" rel="noopener">turtlesim</a></li>
+<li><a href="https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html" target="_blank" rel="noopener">QoS 설정</a></li>
+<li><a href="https://discourse.openrobotics.org/t/ros-signing-key-migration-guide/43937" target="_blank" rel="noopener">ROS 서명 열쇠 이전 안내</a></li>
+<li><a href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api" target="_blank" rel="noopener">GitHub API 사용 한도</a></li>
+</ul>
+</section>
+
+</main>
+
+<footer>
+<p>Engineering Academy © Prof. See Jo Kim</p>
+</footer>
+
+<script>
+/* 코드 상자의 "복사" 버튼 */
+document.querySelectorAll(".copy").forEach(function (b) {
+  b.addEventListener("click", async function () {
+    var code = b.closest(".code").querySelector("code"), ok = true;
+    try { await navigator.clipboard.writeText(code.textContent); }
+    catch (e) {
+      var s = getSelection(), r = document.createRange();
+      r.selectNodeContents(code); s.removeAllRanges(); s.addRange(r);
+      ok = document.execCommand("copy");
+      if (ok) s.removeAllRanges();
+    }
+    b.textContent = ok ? "복사됨" : "Ctrl+C";
+    setTimeout(function () { b.textContent = "복사"; }, 1800);
+  });
+});
+</script>
+<script src="/visitor.js" defer></script>
+</body>
+</html>
