@@ -47,3 +47,14 @@ Prof. See Jo Kim (김시조)의 공학수학 강의입니다.
 - 실험 앱: https://seejokim.org/Eng_Math/divergence-theorem.html#app
 - 강의 영상: https://www.youtube.com/watch?v=rI48hcEB1yw
 - 유튜브 채널: [Engineering Academy by Prof. See Jo Kim](https://www.youtube.com/@SeeJo-Kim)
+
+## 라플라스 변환, 미분방정식을 대수로 푼다
+
+x = x_h + x_p와 같은 답, 다른 길
+
+기계진동과 전기회로의 미분방정식을 라플라스 변환으로 바꾸어 나눗셈과 부분분수로 푸는 강의입니다. 변환의 정의와 공식 유도부터 미분의 변환, 전달함수, 부분분수, 자유진동, 강제진동, 공진까지 예제로 따라갑니다. 공학수학을 배우는 학부생을 위한 강의입니다. 극점과 운동을 직접 바꿔 보는 실험 앱과 수학 보충이 들어 있습니다. 영상은 Python Manim 애니메이션이고, 내레이션은 AI 음성으로 만들었습니다.
+
+- 강의 페이지: https://seejokim.org/Eng_Math/laplace-transform.html
+- 실험 앱: https://seejokim.org/Eng_Math/laplace-transform.html#app
+- 강의 영상: https://www.youtube.com/watch?v=PRh0C8xfLUM
+- 유튜브 채널: [Engineering Academy by Prof. See Jo Kim](https://www.youtube.com/@SeeJo-Kim)
